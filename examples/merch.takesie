@@ -1,0 +1,26 @@
+takesie 1
+// A merch table: tap what someone wants, and it adds up. It doesn't take payments.
+look "bright"
+items = [
+  (name: "Vinyl", price: 35, count: 0),
+  (name: "T-shirt", price: 30, count: 0),
+  (name: "Poster", price: 12, count: 0),
+]
+keep sold = 0
+paid = 0
+live total = sum(items making it.price * it.count)
+
+screen "Merch":
+  title money(total)
+  for item in items:
+    Stepper "$(item.name), $(money(item.price))", item.count most 20
+  if total > 0:
+    field "They gave me", paid
+    if paid >= total: text "Change: $(money(paid - total))" size 28 bold
+    button "Done":
+      sold + total
+      paid = 0
+      for item in items: item.count = 0
+  line
+  small "Sold so far: $(money(sold))"
+  button "Undo" quiet: undo

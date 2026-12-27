@@ -1,0 +1,35 @@
+takesie 1
+// A practice timer: work, rest, repeat. when runs at the moment something becomes true.
+look "dark" accent "gold"
+work = 25
+rest = 5
+left = work * 60
+mode = "Work"
+running = no
+rounds = 0
+
+twoDigits(n) = "0$n" if n < 10 else "$n"
+
+every 1: if running and left > 0: left - 1
+
+when left is 0:
+  if mode is "Work":
+    rounds + 1
+    mode = "Rest"
+    left = rest * 60
+  else:
+    mode = "Work"
+    left = work * 60
+
+screen "Practice":
+  small "$mode, $rounds done"
+  text "$(floor(left / 60)):$(twoDigits(left mod 60))" size 96 bold align "center"
+  row align "center":
+    button "Pause" if running else "Start": running = not running
+    button "Skip" quiet: left = 0
+  Fold "lengths":
+    Stepper "Work, minutes", work least 1 most 90 step 5
+    Stepper "Rest, minutes", rest least 1 most 30
+    button "Use these" quiet:
+      mode = "Work"
+      left = work * 60

@@ -5,17 +5,33 @@
 ## Start here
 
 - [The whole language on one page](docs/ai.md): every rule, with working examples. Read this before writing Takesie.
+- [Mistakes AIs make](docs/ai-mistakes.md): the wrong version, the message and the right version
+- [From a request to a program](docs/ai-examples.md): what people ask for, and good answers
+- [Everything in one file](llms-full.txt): these docs and the examples together
 
-## Docs
+## Rules of the language
+
+- [Language spec](docs/spec.md): the grammar, every operator, and every built-in command with an example
+- [Reference](docs/reference.md): the same rules, written for people
+- [Screens and parts](docs/parts.md): everything that goes on a screen, and how to make your own parts
+- [When something goes wrong](docs/errors.md): the common mistakes, with their messages
+
+## Learn it
 
 - [What is Takesie?](docs/what-is-takesie.md): what the language is for, and how it compares to HTML, Python, JavaScript and React
-- [Guide](docs/guide.md): learn it step by step
-- [Reference](docs/reference.md): every rule and built-in command
-- [Screens and parts](docs/parts.md): everything that goes on a screen, and how to make your own parts
-- [AI setup](docs/ai-setup.md): where to put the guide for each tool
+- [First steps](docs/first-steps.md): for people who have never written code
+- [Guide](docs/guide.md): the whole language, step by step
+- [Build an app](docs/build-an-app.md) and [build an artist page](docs/build-an-artist-page.md)
+- [Cookbook](docs/cookbook.md): short answers to "how do I...?"
+- [Examples](examples/README.md): whole programs
+
+## Coming from another language
+
+- [Python](docs/from-python.md), [HTML and CSS](docs/from-html.md), [React and JavaScript](docs/from-react.md)
 
 ## Optional
 
+- [Cheat sheet](docs/cheat-sheet.md), [glossary](docs/glossary.md), [questions and answers](docs/faq.md)
+- [AI setup](docs/ai-setup.md): where to put the guide for each tool
 - [How it works](docs/how-it-works.md)
 - [Roadmap](docs/roadmap.md): what it can't do yet
-- [Examples](examples)

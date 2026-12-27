@@ -1,6 +1,6 @@
 # Use it with AI
 
-No AI has seen Takesie before, so give it [the language on one page](ai.md) first. That page has every rule, and working examples of each.
+No AI has seen Takesie before, so give it [the language on one page](ai.md) first. That page has every rule, and working examples. For bigger programs, or when it keeps making mistakes, add [the mistakes AIs make](ai-mistakes.md) and [some good answers](ai-examples.md). [Everything in one file](../llms-full.txt) suits tools that can hold a lot of text.
 
 An AI writes the program, and you paste it into the Takesie website to run it. **The website isn't open yet.** There's nothing to install, now or later.
 

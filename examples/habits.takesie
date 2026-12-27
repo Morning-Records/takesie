@@ -1,0 +1,21 @@
+takesie 1
+// Tick off habits. It keeps the last days you did each one, on your device.
+keep habits = [(name: "Practice scales", days: []), (name: "Write one line", days: [])]
+newOne = ""
+live today = date().text
+
+screen "Habits":
+  title date().weekday
+  for habit in habits:
+    row:
+      column gap 0:
+        text habit.name bold
+        small "$(habit.days.length) days so far"
+      if today in habit.days: button "Done" quiet: habit.days - today
+      else: button "Do it": habit.days + today
+  row:
+    field "New habit", newOne
+    button "Add": if trim(newOne) is not "":
+      habits + (name: trim(newOne), days: [])
+      newOne = ""
+  button "Undo" quiet: undo

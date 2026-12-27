@@ -190,4 +190,4 @@ Takesie is at version 0.1, and it's early. Pick another language when you need:
 - a phone app from an app store
 - something that has to be dependable today
 
-The [roadmap](roadmap.md) says what's planned. To start, read the [guide](guide.md), or give your AI [the language on one page](ai.md).
+The [roadmap](roadmap.md) says what's planned. To start, take the [first steps](first-steps.md), or the [quick guide](guide.md) if you already code. You can also give your AI [the language on one page](ai.md).

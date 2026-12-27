@@ -176,7 +176,7 @@ These come with the language and are [written in it](../parts). Make a part with
 | `TourDate date, place` | a show. Options: `city`, `tickets` |
 | `Countdown name, date` | days until a release |
 | `Quote words` | a review. Option: `from` |
-| `Follow places` | a row of links from a group |
+| `Follow places` | a row of links from a group. Put the names in quotes to keep their capitals |
 
 ```takesie
 takesie 1
@@ -194,5 +194,5 @@ screen "Juno Vale":
     Stepper "Tickets", guests most 8
   Countdown "Northbound", "2030-01-01"
   Fold "contact": link "Email", "mailto:hello@example.com" quiet
-  Follow (Instagram: "https://instagram.com/example", YouTube: "https://youtube.com/@example")
+  Follow ("Instagram": "https://instagram.com/example", "YouTube": "https://youtube.com/@example")
 ```

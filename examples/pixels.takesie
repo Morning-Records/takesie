@@ -1,0 +1,15 @@
+takesie 1
+// Draw with squares. Every tap can be undone.
+size = 6
+color = "coral"
+squares = copies("soft", size * size)
+
+screen "Pixels":
+  title "Pixels"
+  choice "Color", color, ["coral", "gold", "teal", "navy", "soft"]
+  grid across size gap 4:
+    for square, i in squares:
+      button " " color square: squares.(i) = color
+  row:
+    button "Undo" quiet: undo
+    button "Clear" quiet: squares = copies("soft", size * size)

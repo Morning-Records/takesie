@@ -1,6 +1,6 @@
 # Takesie in one page
 
-This page is for an AI that writes Takesie. It's the whole language. Follow it exactly: Takesie is not Python, JavaScript or any other language, so don't bring syntax over from them.
+This page is for an AI that writes Takesie. Takesie is a coding language of its own, as Python and JavaScript are, and this is all of it. Follow it exactly, and don't bring syntax over from other languages.
 
 Takesie makes apps and sites. Files end in `.takesie`. Every value remembers its past, so `undo` works in any app with no setup.
 
@@ -26,13 +26,15 @@ takesie 1
 look "bright"                          // "clean", "dark" or "bright"
 
 keep tasks = []                        // keep saves it on the visitor's device
+keep made = 0
 draft = ""
 filter = "All"
 live left = (tasks where not it.done).length   // live values update themselves
 
 addTask():                             // a command that does something
   if trim(draft) is "": give           // give leaves the command
-  tasks + (id: seconds(), text: draft, done: no)
+  made + 1
+  tasks + (id: made, text: draft, done: no)
   draft = ""
 
 fits(task) = filter is "All" or not task.done   // a command that works something out
@@ -68,7 +70,11 @@ when left is 0: if tasks.length > 0: say "All done"
 
 ## Values
 
-Number `5` `2.5` `15%`, text `"hi"`, `yes`/`no`, list `["a", "b"]`, group `(name: "Juno", score: 0)`, empty group `(:)`, `nothing`. Read and change groups with a dot: `player.score + 1`, `player.(key)`. Setting a new name adds it. Reading a missing one is a mistake, so use `get(player, "level", 1)`. Assigning copies.
+Number `5` `2.5` `15%`, text `"hi"`, `yes`/`no`, list `["a", "b"]`, group `(name: "Juno", score: 0)`, empty group `(:)`, `nothing`. Read and change groups with a dot: `player.score + 1`, `player.(key)`. Setting a new name adds it. Reading a missing one is a mistake, so use `get(player, "level", 1)`. Assigning copies. Places can go deep: `board.(i) = "X"`, `polls.2.votes + 1`. Names in a group lose their capitals unless quoted: `("Slow Tide": 3)`.
+
+Text works like a list of letters: `word.1`, `word.length`, `slice(word, 1, 3)`, `"slow tide" has "tide"`. `"\n"` in text starts a new line. A line can only break inside `( )` or `[ ]`.
+
+A new name made inside a block lives in that block only. To use it later, give it a value first, at the left edge.
 
 ## Lists
 
@@ -128,11 +134,13 @@ oops why: say why
 
 `title x`, `heading x`, `text x`, `small x`, `button "Label": ...`, `link "Label", "https://..."` (or a screen's name), `image "https://..." about "words"`, `audio address`, `video address`, `field "Label", name`, `toggle "Label", name`, `slider "Label", name, 0 to 10`, `choice "Label", name, ["A", "B"]`, `meter value, most`, `line`, `space`. Holders: `row:`, `column:`, `card:`, `grid across 3:`.
 
+A `field` keeps the kind of its value: linked to `0` it takes only numbers, linked to `""` it takes text. Fields, toggles and sliders can point into a list: `for note in notes: field "Title", note.title` changes the real note. Use `text` to show words on a screen, not `say`.
+
 Options: `color`, `background`, `size`, `width`, `align "center"`, `bold`, `quiet` (buttons and links), `hint`, `lines 4`, `secret` (fields), `step` (sliders), `menu` (choices), `gap`, `wrap` (rows), `across` (grids), `about`, `round` (images), `key` (your own parts).
 
 `look "dark" accent "hotpink" paper "white" ink "black" font "serif" corners 0`. Fonts: `"plain"`, `"rounded"`, `"serif"`, `"mono"`.
 
-Ready-made parts: `Stepper label, @amount step least most`, `Stat value, label`, `Badge words color`, `Tabs @current, names`, `Fold label:`, `Confirm label: question`, `Rating label, @stars most`, `TopBar name`, `Empty words`, `UndoBar`, `Hero name line photo`, `Cover title by art link`, `Track number, title length link`, `TourDate date, place city tickets`, `Countdown name, "2027-03-14"`, `Quote words from`, `Follow (Name: "https://...")`. Words after the comma list are options. `@` ones need a value that can change.
+Ready-made parts: `Stepper label, @amount step least most`, `Stat value, label`, `Badge words color`, `Tabs @current, names`, `Fold label:`, `Confirm label: question`, `Rating label, @stars most`, `TopBar name`, `Empty words`, `UndoBar`, `Hero name line photo`, `Cover title by art link`, `Track number, title length link`, `TourDate date, place city tickets`, `Countdown name, "2027-03-14"`, `Quote words from`, `Follow ("Name": "https://...")`. Words after the comma list are options, written like `Track 1, "Slow Tide" length "3:12"`. `@` ones need a value that can change. `Confirm` runs its block after a yes: `Confirm "delete" question "Delete it?": remove note`.
 
 To hold a block in your own part, write `inside` where it goes:
 
@@ -153,12 +161,12 @@ screen "Home":
 
 Numbers: `round(n, places)` `floor` `ceiling` `abs` `sqrt` `min` `max` `sum` `average` `sin` `cos` `pi` `random(1, 6)` `number(text, fallback)`. `7 mod 2` for what's left over, `2 ^ 8` for powers.
 Text: `text` `money(n)` `commas(n)` `fixed(n, 2)` `upper` `lower` `trim` `split(t, ",")` `join(list, ", ")` `replace(t, a, b)` `starts` `ends`.
-Lists: `length` `pick` `shuffle` `reverse` `unique` `slice(x, from, to)` `insert(list, x, place)` `position(list, x)` `copies(x, n)` `keys(group)` `values(group)` `get(x, key, fallback)`.
+Lists: `length` `pick` `shuffle` `reverse` `unique` `slice(x, from, to)` `insert(list, x, place)` `position(list, x)` `copies(x, n)` (always a list) `keys(group)` `values(group)` `get(x, key, fallback)`.
 Time: `date()` (a group with year, month, day, weekday, hour, minute, second, text) `daysUntil("2027-03-14")` `seconds()`. Also `kind(x)` and `ask("Question?")`.
 
 ## What it can't do yet
 
-Load data from the internet, send forms, sign people in, share data between visitors, use other files, or give each screen its own web address. If someone asks for one of these, say so and build what's possible.
+Load data from the internet, send forms, sign people in, share data between visitors, use other files, or give each screen its own web address. There's no `import`, and no install command. If someone asks for one of these, say so and build what's possible.
 
 ## Words you can't use as names
 
@@ -167,3 +175,5 @@ Load data from the internet, send forms, sign people in, share data between visi
 ## Check your work
 
 Give the person the whole program, not pieces. If they send back a message like "Line 4: ...", it names the line, what's wrong and how to fix it.
+
+More, if you can open links: [every rule, with the grammar](spec.md), [mistakes AIs make](ai-mistakes.md), [requests and good answers](ai-examples.md).

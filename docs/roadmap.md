@@ -1,6 +1,8 @@
 # Roadmap
 
-What's missing, in the order it's planned. Nothing here is promised by a date.
+What's missing, in the order it's planned. Nothing here is promised by a date, and nothing here works yet.
+
+**Being built now:** the website, sites with several pages, saving a site as a folder of files, and movement.
 
 ## Before it's ready for real work
 

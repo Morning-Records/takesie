@@ -1,0 +1,42 @@
+takesie 1
+// A set list planner. Add songs, put them in order, and see if they fit your slot.
+look "dark"
+
+keep songs = [
+  (name: "Slow Tide", minutes: 4),
+  (name: "Paper Moon", minutes: 3),
+]
+keep slot = 30
+newName = ""
+newMinutes = 3
+live total = sum(songs making it.minutes)
+live left = slot - total
+
+addSong():
+  if trim(newName) is "": give
+  songs + (name: trim(newName), minutes: newMinutes)
+  newName = ""
+
+moveUp(i):
+  above = songs.(i - 1)
+  songs.(i - 1) = songs.(i)
+  songs.(i) = above
+
+screen "Set list":
+  title "Set list"
+  meter total, slot
+  if left >= 0: text "$left minutes left" size 24 bold
+  else: text "$(0 - left) minutes too long" size 24 bold color "salmon"
+  for song, i in songs:
+    row:
+      text "$i. $(song.name)" bold
+      small "$(song.minutes) min"
+      if i > 1: button "Up" quiet: moveUp(i)
+      button "×" quiet: remove song
+  if songs.length is 0: Empty "No songs yet."
+  card:
+    field "Song", newName hint "What's it called?"
+    Stepper "Minutes", newMinutes least 1 most 15
+    button "Add": addSong()
+  slider "My slot, in minutes", slot, 5 to 90 step 5
+  button "Undo" quiet: undo

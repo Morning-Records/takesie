@@ -1,0 +1,17 @@
+takesie 1
+// A unit converter. Each unit says how many metres it is, so any two can be compared.
+metres = (mm: 0.001, cm: 0.01, m: 1, km: 1000, inches: 0.0254, feet: 0.3048, miles: 1609.344)
+amount = 1
+from = "miles"
+into = "km"
+live answer = amount * metres.(from) / metres.(into)
+
+screen "Convert":
+  title "$(commas(round(answer, 4))) $into"
+  field "Amount", amount
+  choice "From", from, keys(metres) menu
+  choice "To", into, keys(metres) menu
+  button "Swap" quiet:
+    old = from
+    from = into
+    into = old

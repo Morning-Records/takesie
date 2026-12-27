@@ -1,0 +1,30 @@
+takesie 1
+// Noughts and crosses for two people on one phone. Undo takes back a move.
+board = copies("", 9)
+turn = "X"
+lines = [[1, 2, 3], [4, 5, 6], [7, 8, 9], [1, 4, 7], [2, 5, 8], [3, 6, 9], [1, 5, 9], [3, 5, 7]]
+
+findWinner():
+  for line in lines:
+    a = board.(line.1)
+    if a is not "" and a is board.(line.2) and a is board.(line.3): give a
+  give ""
+
+live winner = findWinner()
+live full = "" not in board
+
+play(i):
+  if board.(i) is not "" or winner is not "": give
+  board.(i) = turn
+  turn = "O" if turn is "X" else "X"
+
+screen "Game":
+  title "$winner wins" if winner is not "" else "It's a draw" if full else "$turn to play"
+  grid across 3 gap 8:
+    for square, i in board:
+      button " " if square is "" else square size 40: play(i)
+  row:
+    button "Undo" quiet: undo
+    button "New game" quiet:
+      board = copies("", 9)
+      turn = "X"

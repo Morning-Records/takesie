@@ -6,7 +6,7 @@
 
 ![Drawing: tapping a button takes a number from 2 to 5, then a Rewind bar brings it back to 2.](brand/demo.gif)
 
-**[What is Takesie?](docs/what-is-takesie.md)** · **[Guide](docs/guide.md)** · **[Examples](examples)** · **[Use it with AI](docs/ai-setup.md)** · **[All the docs](docs/README.md)**
+**[What is Takesie?](docs/what-is-takesie.md)** · **[First steps](docs/first-steps.md)** · **[Examples](examples/README.md)** · **[Use it with AI](docs/ai-setup.md)** · **[All the docs](docs/README.md)**
 
 ## What the code looks like
 
@@ -123,14 +123,16 @@ Did you mean score?
 
 **Coming soon.** You'll write and run Takesie on its own website, on a phone or a computer, with nothing to install. It isn't open yet. For now, read the [guide](docs/guide.md) and the [examples](examples).
 
-## Read more
+## Learn it
 
-- [What is Takesie?](docs/what-is-takesie.md): the language, and how it compares
-- [Guide](docs/guide.md): learn it in about ten minutes
-- [Reference](docs/reference.md): look something up
-- [Screens and parts](docs/parts.md): everything that goes on a screen
-- [The language on one page](docs/ai.md): for your AI
-- [All the docs](docs/README.md)
+- **Never coded?** [First steps](docs/first-steps.md) starts from nothing.
+- **Want to make something?** Build [an app](docs/build-an-app.md) or [an artist page](docs/build-an-artist-page.md), one step at a time.
+- **Know another language?** Come from [Python](docs/from-python.md), [HTML](docs/from-html.md) or [React](docs/from-react.md).
+- **Stuck on something?** Try the [cookbook](docs/cookbook.md), the [error guide](docs/errors.md) or the [questions](docs/faq.md).
+- **Looking something up?** There's a [cheat sheet](docs/cheat-sheet.md), a [reference](docs/reference.md) and a [full spec with the grammar](docs/spec.md).
+- **Using an AI?** Give it [one page](docs/ai.md), or [everything in one file](llms-full.txt).
+
+[All the docs](docs/README.md) · [20 example programs](examples/README.md)
 
 ## Where it stands
 

@@ -1,6 +1,6 @@
 # Language reference
 
-Everything the language can do, in one place. New here? Start with the [guide](guide.md).
+Everything the language can do, in one place. New here? Start with the [guide](guide.md). Need the grammar, or an example of each command? They're in the [language spec](spec.md).
 
 - [The first line](#the-first-line)
 - [Lines and blocks](#lines-and-blocks)
@@ -192,6 +192,8 @@ remove song.mood
 for value, name in song: say "$name: $value"
 ```
 
+Names in a group come out in small letters. To keep capitals or spaces, put them in quotes: `("Slow Tide": 12)`, and read them with `votes."Slow Tide"` or `votes.(name)`.
+
 Setting a name that isn't there adds it. Reading one that isn't there is a mistake. Use `get(song, "mood", "none")` when you're not sure. `a + b` joins two groups, and `b` wins where both have a name.
 
 ## Text
@@ -354,7 +356,7 @@ A mistake outside `try` stops that tap or that program, and says which line it's
 | `upper(t)`, `lower(t)`, `trim(t)` | capitals, small letters, no spaces at the ends |
 | `split(t, ",")`, `join(list, ", ")` | text to list, list to text |
 | `replace(t, "a", "b")` | every `a` as `b` |
-| `starts(t, "a")`, `ends(t, "a")` | yes or no |
+| `starts(t, "a")`, `ends(t, "a")` | yes or no. Capitals count |
 
 **Lists and groups**
 
@@ -366,7 +368,7 @@ A mistake outside `try` stops that tap or that program, and says which line it's
 | `slice(x, 2, 4)` | items 2 to 4 |
 | `insert(list, x, 1)` | a copy with `x` at that place |
 | `position(list, x)` | where it is, or `nothing` |
-| `copies(x, 3)` | text three times over, or a list of three |
+| `copies(x, 3)` | a list with `x` in it three times. `join(copies("ha", 3), "")` makes `hahaha` |
 | `keys(group)`, `values(group)` | its names, its values |
 | `get(x, key, other)` | what's there, or `other` |
 

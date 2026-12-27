@@ -1,0 +1,22 @@
+takesie 1
+// A poll for a room full of people passing one phone around.
+question = "Which song should open the show?"
+votes = ("Slow Tide": 0, "Paper Moon": 0, "Northbound": 0)
+live total = sum(values(votes))
+
+percent(count) = 0 if total is 0 else round(count / total * 100)
+
+screen "Vote":
+  title question
+  for count, name in votes: button "$name" quiet width 300: votes.(name) + 1
+  button "See the results": go "Results"
+
+screen "Results":
+  TopBar "Results"
+  text "$total votes" if total is not 1 else "1 vote"
+  for count, name in votes:
+    text "$name, $(percent(count))%" bold
+    meter count, max(total, 1)
+  row:
+    button "Undo a vote" quiet: undo
+    Confirm "clear": for count, name in votes: votes.(name) = 0

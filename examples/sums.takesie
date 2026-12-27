@@ -1,0 +1,31 @@
+takesie 1
+// No screen, only working things out: commands that call themselves, loops and lists.
+factorial(n) = 1 if n < 2 else n * factorial(n - 1)
+
+gcd(a, b) = a if b is 0 else gcd(b, a mod b)
+
+isPrime(n):
+  if n < 2: give no
+  for i in 2 to floor(sqrt(n)): if n mod i is 0: give no
+  give yes
+
+quickSort(list):
+  if list.length < 2: give list
+  middle = list.1
+  rest = slice(list, 2, list.length)
+  give quickSort(rest where it < middle) + [middle] + quickSort(rest where it >= middle)
+
+binary(n) = "$n" if n < 2 else "$(binary(floor(n / 2)))$(n mod 2)"
+
+fizz(n):
+  if n mod 15 is 0: give "FizzBuzz"
+  if n mod 3 is 0: give "Fizz"
+  if n mod 5 is 0: give "Buzz"
+  give n
+
+say "10 factorial is $(commas(factorial(10)))"
+say "The biggest number that divides 84 and 36 is $(gcd(84, 36))"
+say "Primes up to 30:", (1 to 30) where isPrime(it)
+say "Sorted by hand:", quickSort([5, 3, 8, 1, 9, 2])
+say "42 in binary is $(binary(42))"
+say join((1 to 15) making fizz(it), " ")

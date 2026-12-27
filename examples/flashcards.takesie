@@ -1,0 +1,40 @@
+takesie 1
+// Flashcards. Cards you miss go to the back of the pile.
+start = [
+  (front: "la maison", back: "house"),
+  (front: "le chat", back: "cat"),
+  (front: "la lune", back: "moon"),
+  (front: "le bateau", back: "boat"),
+]
+pile = shuffle(start)
+shown = no
+missed = 0
+
+next(knew):
+  card = pile.first
+  remove pile.1
+  if not knew:
+    pile + card
+    missed + 1
+  shown = no
+
+screen "Cards":
+  if pile.length > 0:
+    small "$(pile.length) to go"
+    meter start.length - pile.length, start.length
+    card:
+      text pile.first.front size 44 bold align "center"
+      text pile.first.back if shown else "?" size 28 align "center"
+    if shown:
+      row:
+        button "Missed it" quiet: next(no)
+        button "Knew it": next(yes)
+    else:
+      button "Show": shown = yes
+  else:
+    title "All done"
+    text "Perfect." if missed is 0 else "You missed $missed along the way."
+    button "Again":
+      pile = shuffle(start)
+      missed = 0
+  button "Undo" quiet: undo

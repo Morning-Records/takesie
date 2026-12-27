@@ -1,0 +1,31 @@
+takesie 1
+// A story where the reader picks what happens. Undo is how you go back a page.
+look "dark" font "serif"
+scenes = (
+  dock: (
+    words: "The last ferry is leaving. Your guitar is still on the dock.",
+    choices: [(say: "Jump back for it", to: "missed"), (say: "Let it go", to: "ferry")],
+  ),
+  missed: (
+    words: "You have the guitar. The ferry is a small light on the lake.",
+    choices: [(say: "Play until morning", to: "morning")],
+  ),
+  ferry: (
+    words: "Halfway across, someone hands you a battered old bass.",
+    choices: [(say: "Take it", to: "morning")],
+  ),
+  morning: (words: "By sunrise you have a new song.", choices: []),
+)
+at = "dock"
+pages = 1
+live scene = scenes.(at)
+
+screen "Story":
+  small "Page $pages"
+  text scene.words size 26
+  for option in scene.choices:
+    button option.say quiet:
+      at = option.to
+      pages + 1
+  if scene.choices.length is 0: text "The end." bold
+  if pages > 1: button "Take it back": undo

@@ -1,6 +1,6 @@
 # Guide
 
-Learn the language in ten minutes. Every sample here runs.
+A quick tour of the whole language. Every sample here runs. Never written code? Start with [first steps](first-steps.md).
 
 ## The first line
 

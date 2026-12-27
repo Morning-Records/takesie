@@ -12,3 +12,4 @@ The first version that runs.
 - Three looks: clean, dark and bright.
 - `keep`, which saves values on the visitor's device.
 - Apps turn into one web page file.
+- Docs for people new to code, for people coming from other languages, and for AIs, with a full spec and 20 examples.

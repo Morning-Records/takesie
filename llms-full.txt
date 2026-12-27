@@ -1,0 +1,5930 @@
+# Takesie: everything in one file
+
+Takesie is a coding language for making apps and sites. This file has all of its docs, then its example programs and ready-made parts. The first part is the whole language on one page, and it's enough for most programs. Samples marked "takesie wrong" show mistakes on purpose.
+
+In this file:
+
+- docs/ai.md
+- docs/spec.md
+- docs/parts.md
+- docs/reference.md
+- docs/ai-mistakes.md
+- docs/ai-examples.md
+- docs/errors.md
+- docs/what-is-takesie.md
+- docs/first-steps.md
+- docs/guide.md
+- docs/build-an-app.md
+- docs/build-an-artist-page.md
+- docs/cookbook.md
+- docs/from-python.md
+- docs/from-html.md
+- docs/from-react.md
+- docs/cheat-sheet.md
+- docs/glossary.md
+- docs/faq.md
+- docs/ai-setup.md
+- docs/how-it-works.md
+- docs/roadmap.md
+- examples and parts
+
+============================================================
+FILE: docs/ai.md
+============================================================
+
+# Takesie in one page
+
+This page is for an AI that writes Takesie. Takesie is a coding language of its own, as Python and JavaScript are, and this is all of it. Follow it exactly, and don't bring syntax over from other languages.
+
+Takesie makes apps and sites. Files end in `.takesie`. Every value remembers its past, so `undo` works in any app with no setup.
+
+## Rules that matter most
+
+1. **The first line is always `takesie 1`.** Nothing runs without it.
+2. **Blocks** start with `:` and are pushed in by two spaces. No brackets, no `end`. One short line can follow the colon.
+3. **`name = value`** makes a value, or changes it. There's no `let`, `var` or `const`.
+4. **`name + 1` on its own line changes `name`.** So do `score * 2`, `list + item`, `list - item` and `list where ...`. Never write `score += 1`.
+5. **Compare with `is` and `is not`**, never `==`, `=` or `!=`. Also `< > <= >=`, `has`, `in`, `and`, `or`, `not`.
+6. **Put values in text with `$`:** `"Hi $name, you have $(count * 2)"`. Text and numbers don't add: write `"Score: $score"`.
+7. **Counting starts at 1:** `songs.1`, `songs.first`, `songs.last`, `songs.length`, `songs.(i)`.
+8. **`if` needs a real yes or no.** Write `if count > 0`, not `if count`.
+9. **Screens only show.** Changes go in a `button`, `when`, `every` or command, never straight inside a `screen` or `part`.
+10. **No imports, no classes, no `return`, no `print`.** The words are `say`, `give`, `part`, `stop`, `skip`, `nothing`, `yes`, `no`.
+11. **Options go at the end with no commas or `=`:** `text "Hi" size 40 color "coral" bold`.
+
+## Everything at once
+
+```takesie
+takesie 1
+// Notes start with two slashes.
+look "bright"                          // "clean", "dark" or "bright"
+
+keep tasks = []                        // keep saves it on the visitor's device
+keep made = 0
+draft = ""
+filter = "All"
+live left = (tasks where not it.done).length   // live values update themselves
+
+addTask():                             // a command that does something
+  if trim(draft) is "": give           // give leaves the command
+  made + 1
+  tasks + (id: made, text: draft, done: no)
+  draft = ""
+
+fits(task) = filter is "All" or not task.done   // a command that works something out
+
+part TaskRow(@task):                   // your own piece of screen. @ links it to a value outside
+  open = no                            // each use keeps its own values
+  row:
+    toggle task.text, task.done
+    button "Less" if open else "More" quiet: open = not open
+  if open: field "Edit", task.text
+
+screen "Tasks":
+  title "$left to do"
+  row:
+    field "New task", draft hint "What's next?"
+    button "Add": addTask()
+  Tabs filter, ["All", "To do"]
+  for task in tasks:
+    if fits(task):
+      TaskRow task key task.id
+      button "Remove" quiet: remove task
+  if tasks.length is 0: Empty "Nothing yet."
+  row:
+    button "Undo" quiet: undo
+    button "Help" quiet: go "Help"
+
+screen "Help":
+  TopBar "Help"
+  text "Add things, tick them off, undo anything."
+
+when left is 0: if tasks.length > 0: say "All done"
+```
+
+## Values
+
+Number `5` `2.5` `15%`, text `"hi"`, `yes`/`no`, list `["a", "b"]`, group `(name: "Juno", score: 0)`, empty group `(:)`, `nothing`. Read and change groups with a dot: `player.score + 1`, `player.(key)`. Setting a new name adds it. Reading a missing one is a mistake, so use `get(player, "level", 1)`. Assigning copies. Places can go deep: `board.(i) = "X"`, `polls.2.votes + 1`. Names in a group lose their capitals unless quoted: `("Slow Tide": 3)`.
+
+Text works like a list of letters: `word.1`, `word.length`, `slice(word, 1, 3)`, `"slow tide" has "tide"`. `"\n"` in text starts a new line. A line can only break inside `( )` or `[ ]`.
+
+A new name made inside a block lives in that block only. To use it later, give it a value first, at the left edge.
+
+## Lists
+
+```takesie
+takesie 1
+songs = [(name: "Slow Tide", plays: 120), (name: "Ferry", plays: 40)]
+songs + (name: "Low Light", plays: 300)
+for song in songs: song.plays + 1        // changes the list itself
+for song in songs where song.plays < 50: remove song
+say songs sorted by it.plays down making it.name
+say (songs where it.plays > 200).length
+```
+
+`where`, `making`, `sorted`, `sorted by ... down` make new lists, and `it` is each item.
+
+## Choosing and repeating
+
+```takesie
+takesie 1
+n = 3
+if n > 5: say "big"
+else if n is 3: say "three"
+else: say "small"
+size = "big" if n > 5 else "small"
+repeat 2: say size
+repeat 2 as round: say round
+for i in 1 to 10 by 5: say i
+for song, i in ["Slow Tide", "Ferry"]: say "$i. $song"
+while n > 0: n - 1
+```
+
+`stop` leaves a loop, `skip` goes to the next round, `finish` ends the program, `wait 2` pauses.
+
+## The past
+
+`score 1 ago`, `history(score)`, `undo score`, `rewind score`. `undo` on its own takes back everything the last tap did.
+
+## Commands
+
+`double(n) = n * 2` gives an answer. `greet(name, hello = "Hi"):` runs a block, and `give x` hands back an answer. Inputs go in order.
+
+## Mistakes, timers and reactions
+
+```takesie
+takesie 1
+time = 3
+every 1: if time > 0: time - 1
+when time is 0: say "Go"
+when time changes: say "It was $(time 1 ago)"
+try: say number("abc")
+oops why: say why
+```
+
+`fail "words"` makes a mistake of your own. `when` and `every` go at the left edge, or straight inside a screen or part.
+
+## Pieces of screen
+
+`title x`, `heading x`, `text x`, `small x`, `button "Label": ...`, `link "Label", "https://..."` (or a screen's name), `image "https://..." about "words"`, `audio address`, `video address`, `field "Label", name`, `toggle "Label", name`, `slider "Label", name, 0 to 10`, `choice "Label", name, ["A", "B"]`, `meter value, most`, `line`, `space`. Holders: `row:`, `column:`, `card:`, `grid across 3:`.
+
+A `field` keeps the kind of its value: linked to `0` it takes only numbers, linked to `""` it takes text. Fields, toggles and sliders can point into a list: `for note in notes: field "Title", note.title` changes the real note. Use `text` to show words on a screen, not `say`.
+
+Options: `color`, `background`, `size`, `width`, `align "center"`, `bold`, `quiet` (buttons and links), `hint`, `lines 4`, `secret` (fields), `step` (sliders), `menu` (choices), `gap`, `wrap` (rows), `across` (grids), `about`, `round` (images), `key` (your own parts).
+
+`look "dark" accent "hotpink" paper "white" ink "black" font "serif" corners 0`. Fonts: `"plain"`, `"rounded"`, `"serif"`, `"mono"`.
+
+Ready-made parts: `Stepper label, @amount step least most`, `Stat value, label`, `Badge words color`, `Tabs @current, names`, `Fold label:`, `Confirm label: question`, `Rating label, @stars most`, `TopBar name`, `Empty words`, `UndoBar`, `Hero name line photo`, `Cover title by art link`, `Track number, title length link`, `TourDate date, place city tickets`, `Countdown name, "2027-03-14"`, `Quote words from`, `Follow ("Name": "https://...")`. Words after the comma list are options, written like `Track 1, "Slow Tide" length "3:12"`. `@` ones need a value that can change. `Confirm` runs its block after a yes: `Confirm "delete" question "Delete it?": remove note`.
+
+To hold a block in your own part, write `inside` where it goes:
+
+```takesie
+takesie 1
+part Panel(name):
+  card:
+    heading name
+    inside
+
+taps = 0
+screen "Home":
+  Panel "Taps":
+    button "$taps": taps + 1
+```
+
+## Built-in commands
+
+Numbers: `round(n, places)` `floor` `ceiling` `abs` `sqrt` `min` `max` `sum` `average` `sin` `cos` `pi` `random(1, 6)` `number(text, fallback)`. `7 mod 2` for what's left over, `2 ^ 8` for powers.
+Text: `text` `money(n)` `commas(n)` `fixed(n, 2)` `upper` `lower` `trim` `split(t, ",")` `join(list, ", ")` `replace(t, a, b)` `starts` `ends`.
+Lists: `length` `pick` `shuffle` `reverse` `unique` `slice(x, from, to)` `insert(list, x, place)` `position(list, x)` `copies(x, n)` (always a list) `keys(group)` `values(group)` `get(x, key, fallback)`.
+Time: `date()` (a group with year, month, day, weekday, hour, minute, second, text) `daysUntil("2027-03-14")` `seconds()`. Also `kind(x)` and `ask("Question?")`.
+
+## What it can't do yet
+
+Load data from the internet, send forms, sign people in, share data between visitors, use other files, or give each screen its own web address. There's no `import`, and no install command. If someone asks for one of these, say so and build what's possible.
+
+## Words you can't use as names
+
+`if else while for in when give try oops part screen and or not is mod where making sorted has yes no true false nothing inside live keep say`
+
+## Check your work
+
+Give the person the whole program, not pieces. If they send back a message like "Line 4: ...", it names the line, what's wrong and how to fix it.
+
+More, if you can open links: every rule, with the grammar, mistakes AIs make, requests and good answers.
+
+============================================================
+FILE: docs/spec.md
+============================================================
+
+# Takesie language spec
+
+Everything about Takesie 1, written to be exact. It's for AIs, for people who build tools, and for anyone who wants to settle a question. To learn the language, read the guide. For a short version, read the language on one page.
+
+## What it is
+
+Takesie is a coding language for making apps and sites. Blocks are shown by indenting. The kind of a value is checked when it's used, not declared ahead. Names are checked before anything runs. Every named value keeps its past.
+
+A program is one text file ending in `.takesie`. Programs with a `screen` are apps. Programs without one run from top to bottom and show what they `say`.
+
+## Files and lines
+
+- The first line that isn't empty or a note is `takesie 1`. The number is the version of the language.
+- Each statement takes one line. `;` can separate statements on one line.
+- A note starts with `//` and runs to the end of the line.
+- A line can break anywhere inside `( )` and `[ ]`. It can't break anywhere else, including after `and` or a comma outside brackets.
+- A block starts with `:`. Its statements are pushed in further than the line that starts it, all by the same amount. Two spaces is the custom. A tab counts as two.
+- A block can also be on the same line, after the colon: `if ready: say "Go"; count + 1`.
+- Capitals don't matter in names and words. They're kept in text.
+- A full stop at the end of a line is ignored.
+- Curly quotes and long dashes work as straight quotes and minus signs.
+
+## Words and symbols
+
+**Names** start with a letter or `_`, and go on with letters, digits and `_`. Letters from any alphabet work.
+
+**These words can't be names:** `if else while for in when give try oops part screen and or not is mod where making sorted has yes no true false nothing inside live keep say`
+
+**Numbers** are digits with an optional decimal part: `5`, `2.5`. There's no `1,000`, `007` or `.5`. A `%` straight after a number or bracket divides by 100, so `15%` is 0.15.
+
+**Text** goes in double quotes, on one line. Inside it:
+
+| Write | Gives |
+|---|---|
+| `$name`, `$song.name` | a value, or something inside one |
+| `$(a + b)` | anything worked out |
+| `$$` | a dollar sign. One before a digit or space needs no doubling |
+| `""` or `\"` | a quote mark |
+| `\n`, `\t`, `\\` | a new line, a tab, a backslash |
+
+## Grammar
+
+`"x"` is written as it is. `[x]` can be left out, `{x}` can repeat, and `|` means or. `NEWLINE`, `INDENT` and `DEDENT` stand for line ends and steps in and out.
+
+```ebnf
+program     = "takesie" NUMBER NEWLINE { statement } ;
+block       = ":" ( simple { ";" simple } NEWLINE
+                  | NEWLINE INDENT statement { statement } DEDENT ) ;
+
+statement   = simple | if | for | while | repeat | forever | try
+            | when | every | command | part | screen | piece ;
+
+simple      = assign | change | call | say | give | "stop" | "skip" | "finish"
+            | wait | fail | remove | undo | rewind | keep | live | go | look | "inside" ;
+
+assign      = place "=" value ;
+change      = place operation ;                 (* score + 1, songs where ..., songs sorted *)
+place       = NAME { step } ;
+step        = "." NAME | "." NUMBER | "." TEXT | "." "(" value ")" | "[" value "]" ;
+
+keep        = "keep" NAME "=" value ;           (* left edge only *)
+live        = "live" NAME "=" value ;
+say         = "say" [ value { "," value } ] ;
+give        = "give" [ value ] ;                (* inside a command *)
+wait        = "wait" value ;
+fail        = "fail" value ;
+remove      = "remove" place ;
+undo        = "undo" [ NAME ] ;
+rewind      = "rewind" NAME ;
+go          = "go" ( value | "back" ) ;
+look        = "look" [ TEXT ] { option } ;
+
+if          = "if" value block { "else" "if" value block } [ "else" block ] ;
+for         = "for" NAME [ "," NAME ] "in" value block ;
+while       = "while" value block ;
+repeat      = "repeat" value [ "times" ] [ "as" NAME ] block ;
+forever     = "forever" block ;
+try         = "try" block "oops" [ NAME ] block ;
+when        = "when" value [ "changes" ] block ;
+every       = "every" value block ;
+
+command     = NAME "(" [ inputs ] ")" ( "=" value | block ) ;
+part        = "part" NAME [ "(" [ inputs ] ")" ] block ;   (* left edge only *)
+inputs      = input { "," input } ;
+input       = [ "@" ] NAME [ "=" value ] ;       (* "@" in parts only, with no "=" *)
+
+screen      = "screen" TEXT block ;              (* left edge only *)
+piece       = NAME [ value { "," value } ] { option } [ block ] ;
+option      = NAME [ value ] ;
+
+value       = choice { "where" choice | "making" choice
+                     | "sorted" [ "by" choice ] [ "down" ]
+                     | "if" choice "else" value } ;
+choice      = both { "or" both } ;
+both        = opposite { "and" opposite } ;
+opposite    = "not" opposite | compare ;
+compare     = range { ( "is" [ "not" ] | "<" | ">" | "<=" | ">=" | "has" | [ "not" ] "in" ) range } ;
+range       = sum [ "to" sum [ "by" sum ] ] ;
+sum         = product { ( "+" | "-" ) product } ;
+product     = minus { ( "*" | "/" | "mod" ) minus } ;
+minus       = "-" minus | power ;
+power       = reach { "%" } [ "^" minus ] ;
+reach       = basic { step | "(" [ value { "," value } ] ")" | ( NUMBER | NAME ) "ago" } ;
+basic       = NUMBER | TEXT | "yes" | "no" | "true" | "false" | "nothing" | NAME
+            | "history" "(" place ")" | list | group | "(" value ")" ;
+list        = "[" [ value { "," value } [ "," ] ] "]" ;
+group       = "(" ":" ")" | "(" key ":" value { "," key ":" value } [ "," ] ")" ;
+key         = NAME | NUMBER | TEXT ;
+```
+
+In a step or a call, there's no space before the `.`, `(` or `[`. So `greet("Juno")` is a call, and `text (a + b)` shows a value on a screen.
+
+A line that begins with a name followed by `( )` and then `=` or `:` makes a command. Any other line that begins with a name changes it, calls it, or uses it as a piece of screen.
+
+## Values
+
+| Kind | `kind(x)` gives | Notes |
+|---|---|---|
+| Number | `"number"` | whole and decimal are one kind. About 15 digits |
+| Text | `"text"` | any letters, symbols and emoji |
+| Yes or no | `"yes or no"` | `true` and `false` mean the same |
+| List | `"list"` | in order, any kinds mixed |
+| Group | `"group"` | values by name, in the order they were added |
+| Nothing | `"nothing"` | no value |
+| Command | `"command"` | your own and built-in ones. Can be passed around |
+
+**Copies.** `b = a` copies, and so does giving a value to a command. Changing one never changes the other.
+
+**The same.** `is` compares what's inside, so `[1, 2] is [1, 2]` is yes. Different kinds are never the same: `"1" is 1` is no. Text compares exactly, with capitals. Tiny rounding differences don't count, so `0.1 + 0.2 is 0.3` is yes.
+
+**Yes or no is strict.** `if`, `while`, `when`, `where`, `and`, `or` and `not` take a yes or no and nothing else.
+
+## Working things out
+
+From what happens first to what happens last:
+
+| Level | Operators |
+|---|---|
+| 1 | `x.y`, `x.1`, `x.(i)`, `x[i]`, `f(x)`, `x 1 ago` |
+| 2 | `15%` |
+| 3 | `^`, from the right |
+| 4 | `-x` |
+| 5 | `*`, `/`, `mod` |
+| 6 | `+`, `-` |
+| 7 | `1 to 10 by 2` |
+| 8 | `is`, `is not`, `<`, `>`, `<=`, `>=`, `has`, `in`, `not in` |
+| 9 | `not` |
+| 10 | `and` |
+| 11 | `or` |
+| 12 | `where`, `making`, `sorted`, `a if ready else b`, from the left |
+
+```takesie
+takesie 1
+say 2 + 3 * 4, (2 + 3) * 4
+say -5 ^ 2, 2 ^ 3 ^ 2
+say -7 mod 3, 7.5 mod 2
+say 1 to 3 + 2
+say [3, 1, 2] where it > 1 making it * 10
+```
+
+It shows:
+
+```text
+14 20
+-25 512
+2 1.5
+[1, 2, 3, 4, 5]
+[30, 20]
+```
+
+What each one takes:
+
+| Operator | Takes | Gives |
+|---|---|---|
+| `+` | two numbers | the sum |
+| | two texts | them joined |
+| | a list and anything | the list with it at the end. A second list is joined on item by item |
+| | two groups | both. The second wins where a name is in both |
+| `-` | two numbers | the difference |
+| | a list and anything | the list without the first item that's the same |
+| `*` `/` `^` | two numbers | dividing by 0 is a mistake |
+| `mod` | two numbers | what's left over, never below 0 when the second is above 0 |
+| `<` `>` `<=` `>=` | two numbers, or two texts | text goes by alphabet, and capitals don't matter |
+| `x has y`, `y in x` | a list | is it one of the items |
+| | a group | is it one of the names |
+| | text | is it part of the text. Capitals don't matter |
+| `a to b by c` | numbers | a list that includes `b` when it lands on it. `by` is 1 if left out, and can be below 0 |
+| `list where test` | a list, group or text | the items where the test is yes |
+| `list making x` | a list, group or text | `x` for each item |
+| `list sorted by x down` | a list | in order. `by` and `down` can be left out. Equal ones keep their order |
+
+`it` is each item, inside `where`, `making` and `sorted by`. Text and a number don't add. Put both in quotes: `"Score: $score"`.
+
+## Names, and where they live
+
+- `name = value` changes a name that can be seen from there. If there isn't one, it makes one in the current block.
+- A name made in a block can be seen in that block and the ones inside it. It's gone after the block.
+- Names at the left edge can be seen everywhere, including in commands, parts and screens.
+- A value has to be made before the line that reads it runs. Commands and parts can be used above where they're made.
+- `for`, `repeat ... as` and command inputs make names for their own block.
+- Command names, live values, loop positions and the numbers of a `1 to 10` loop can't be changed.
+
+**Lists and groups** are read and changed by place:
+
+```takesie
+takesie 1
+player = (name: "Juno", songs: ["Slow Tide", "Ferry"])
+player.name = "Juno Vale"
+player.city = "Halifax"
+player.songs.2 = "Low Light"
+player.songs + "Northbound"
+n = 1
+say player.songs.(n), player.songs.last, player.songs.length
+remove player.city
+say player
+```
+
+It shows:
+
+```text
+Slow Tide Northbound 3
+(name: "Juno Vale", songs: ["Slow Tide", "Low Light", "Northbound"])
+```
+
+- Lists and text have numbered places from 1, and `first`, `last` and `length`. The letters of a text can be read this way but not changed.
+- Groups have names. Setting a new name adds it. Reading a missing one is a mistake, so use `get(group, "name", other)`. Use `length(group)` for how many it has.
+- **Names in a group lose their capitals** unless they're in quotes: `(Food: 1)` holds `food`, and `("Food": 1)` holds `Food`. Read a quoted one with quotes too, `menu."Food"`, or with a value, `menu.(tab)`. Use quotes when people will see the names, or when they have spaces.
+- `x.name` is always the name written. `x.(name)` uses the value of `name`.
+
+## Statements
+
+| Statement | What it does |
+|---|---|
+| `x = value` | makes or changes a value |
+| `x + 1`, `x * 2`, `list + item`, `list where ...` | works it out and puts the answer back in the first name on the line |
+| `say a, b` | shows a line, with a space between the values. On its own, an empty line |
+| `if a: ... else if b: ... else: ...` | runs the first block whose check is yes |
+| `for x in y:` | goes through a list, group or text. With `for x, i in y:`, `i` is the position, or the name in a group |
+| `for x in y where test:` | only the items that fit. `x` works in the test, and so does `it` |
+| `for i in 1 to 10 by 2:` | counts |
+| `repeat 3:`, `repeat 3 as n:` | runs a number of times |
+| `while test:`, `forever:` | runs while it's yes, or until `stop` |
+| `stop`, `skip` | leaves the loop, or goes to its next round |
+| `name(a, b = 1) = value` | makes a command that works something out |
+| `name(a, b = 1):` | makes a command with a block |
+| `give value` | hands back an answer and leaves the command. Without a value it gives `nothing` |
+| `try: ... oops why: ...` | runs the second block if the first fails. `why` is the message |
+| `fail "words"` | makes a mistake |
+| `remove list.2`, `remove group.name` | takes something out |
+| `wait 2` | pauses this run for that many seconds. The rest of the app carries on |
+| `finish` | ends the program |
+
+**Loops change the real items.** In `for song in songs:`, `song.plays + 1` and `song = other` change the list, and `remove song` takes the item out safely. This works when `songs` is a name or a place in one. It doesn't work for a list made on the spot, such as `songs sorted`.
+
+**Commands** take their inputs in order. Inputs with `=` can be left out, and can use the ones before them. Commands can call themselves.
+
+## The past
+
+| Write | Does |
+|---|---|
+| `x 1 ago` | the value one change ago, or `nothing` |
+| `history(x)` | a list of every value, oldest first, with the current one last |
+| `undo x` | goes back one change. At the first value, does nothing |
+| `rewind x` | goes back to the first value |
+| `undo` | takes back everything the last tap changed |
+
+- `ago` and `history` can look inside: `player.score 1 ago`. They work on live values too.
+- Setting a value to what it already is isn't a change.
+- `undo` steps through taps, typing, sliders, toggles and choices, newest first. Typing in one field, or one slide, is one step. It leaves out what `every` did, and anything before the first tap.
+- `undo x` and `rewind x` don't work on live values, on something inside a list or group, or on a part's `@` input.
+- Undo changes values. It doesn't change screens back or undo what a link did.
+
+## Live values, when and every
+
+- `live x = ...` is worked out again whenever something it uses changes. It can't be set.
+- `when test:` runs its block each time the test turns from no to yes, and once at the start if it's already yes.
+- `when x changes:` runs its block after each change to `x`.
+- `every n:` runs its block again and again, `n` seconds apart, starting after the first gap. The least is 0.01.
+
+They go at the left edge, or straight inside a screen or part. In a part they stop when the part leaves the screen.
+
+## Screens
+
+`screen "Name":` makes a screen. The first one in the program shows first. `go "Name"` moves to one, `go back` returns, and `here` is the name of the one showing.
+
+A screen draws its pieces from top to bottom, and draws again when a value it shows changes. While it draws, it can't change values, or use `say`, `wait`, `ask`, `go` or `undo`. Those go in a `button`, `when`, `every` or a command called from one.
+
+**Pieces**
+
+| Piece | Inputs | Options of its own |
+|---|---|---|
+| `title` `heading` `text` `small` | a value | |
+| `button` | label, then a block that runs on a tap | `quiet` |
+| `link` | label, address or a screen's name | `quiet` |
+| `image` | address | `about` `round` |
+| `audio` `video` | address | `about` |
+| `field` | label, linked text or number | `hint` `lines` `secret` |
+| `toggle` | label, linked yes or no | |
+| `slider` | label, linked number, range | `step` |
+| `choice` | label, linked value, list | `menu` |
+| `meter` | how far, out of how many | |
+| `row` `column` `card` | a block of pieces | `gap`, and `wrap` on a row |
+| `grid` | a block of pieces | `gap` `across` |
+| `line` `space` | nothing | |
+
+**Options for every piece:** `color` `background` `size` `bold` `align` `width`
+
+- Inputs have commas between them. Options come after, with no commas and no `=`: `text "Hi" size 40 color "coral" bold`.
+- `bold` `quiet` `round` `wrap` `secret` `menu` mean yes on their own, or take a yes or no: `bold no`, or `bold (n > 3)` with brackets.
+- `color` and `background` take a color name, a code such as `"#ff6a4d"`, or `"accent"`, `"paper"`, `"ink"` or `"soft"`.
+- `align` takes `"left"`, `"center"` or `"right"`. `size`, `width` and `gap` take numbers.
+- A linked input has to be a name, or a place inside one: `field "Title", notes.(i).title`.
+- A `field` linked to a number stays a number. Letters typed into it are ignored, and an empty box counts as 0.
+- A `choice` with more than six options shows as a menu.
+- Links go to `https://`, `http://`, `mailto:` and `tel:` addresses. Media needs `https://`. YouTube and Vimeo page links work in `video`.
+
+**Looks:** `look "clean"`, `"dark"` or `"bright"`, then any of `accent`, `paper`, `ink`, `font` and `corners`. Fonts are `"plain"`, `"rounded"`, `"serif"` and `"mono"`.
+
+## Parts
+
+`part Name(inputs):` makes a piece of your own, at the left edge. Use it like any piece: `Name value, value option value`.
+
+- Inputs go in order, or by name after them: `Counter "Likes" step 10`.
+- `@name` is linked to a value outside. Changing it in the part changes that value.
+- `x = value` straight inside a part is a value of its own for each use. It's set once, the first time.
+- `inside` shows, or runs, the block given to the part.
+- `key` tells uses apart in a `for`: `Row song key song.id`.
+
+Ready-made parts work the same way. They are `Stepper` `Stat` `Badge` `Tabs` `Fold` `Confirm` `Rating` `TopBar` `Empty` `UndoBar` `Hero` `Cover` `Track` `TourDate` `Countdown` `Quote` `Follow`.
+
+## Built-in commands
+
+`list` can also be several inputs for `min`, `max`, `sum` and `average`. An input in `[ ]` can be left out.
+
+**Numbers**
+
+| Command | Gives | Example |
+|---|---|---|
+| `round(n, [places])` | the nearest number, whole or to that many decimals | `round(3.14159, 2)` is `3.14` |
+| `floor(n)` | the whole number at or below | `floor(2.7)` is `2` |
+| `ceiling(n)` | the whole number at or above | `ceiling(2.1)` is `3` |
+| `abs(n)` | without its minus sign | `abs(-3)` is `3` |
+| `sqrt(n)` | the square root | `sqrt(16)` is `4` |
+| `min(list)` | the smallest | `min(3, 1, 2)` is `1` |
+| `max(list)` | the biggest | `max([4, 9])` is `9` |
+| `sum(list)` | all of them added. 0 for an empty list | `sum([1, 2, 3])` is `6` |
+| `average(list)` | the average | `average([1, 2])` is `1.5` |
+| `sin(n)` | the sine, in degrees | `sin(90)` is `1` |
+| `cos(n)` | the cosine, in degrees | `cos(180)` is `-1` |
+| `random(a, b)` | a random whole number from `a` to `b` | `random(1, 6)` might be `4` |
+| `number(x, [other])` | text as a number. `other` is for when it isn't one | `number("$1,200.50")` is `1200.5` |
+| `fixed(n, places)` | text with exactly that many decimals | `fixed(2.5, 2)` is `2.50` |
+| `money(n, [sign])` | text with a sign, commas and two decimals | `money(1234.5, "€")` is `€1,234.50` |
+| `commas(n)` | text with commas | `commas(1234567)` is `1,234,567` |
+
+**Text**
+
+| Command | Gives | Example |
+|---|---|---|
+| `text(x)` | any value as text | `text(5) + "a"` is `5a` |
+| `upper(t)` | in capitals | `upper("hi")` is `HI` |
+| `lower(t)` | in small letters | `lower("HI")` is `hi` |
+| `trim(t)` | without spaces at the ends | `trim("  hi ")` is `hi` |
+| `split(t, by)` | a list of the pieces. `""` splits into letters | `split("a,b", ",")` is `["a", "b"]` |
+| `join(list, [between])` | one text. `", "` goes between if you leave it out | `join([1, 2], " and ")` is `1 and 2` |
+| `replace(t, a, b)` | every `a` as `b` | `replace("a-b-c", "-", " ")` is `a b c` |
+| `starts(t, a)` | does it start with `a`. Capitals count | `starts("hello", "he")` is `yes` |
+| `ends(t, a)` | does it end with `a`. Capitals count | `ends("hello", "lo")` is `yes` |
+
+**Lists and groups**
+
+| Command | Gives | Example |
+|---|---|---|
+| `length(x)` | how many items, letters or names | `length([5, 6])` is `2` |
+| `slice(x, from, to)` | those items or letters. Both ends included | `slice([1, 2, 3, 4], 2, 3)` is `[2, 3]` |
+| `reverse(x)` | a list or text backwards | `reverse([1, 2])` is `[2, 1]` |
+| `unique(list)` | without repeats | `unique([1, 1, 2])` is `[1, 2]` |
+| `insert(list, x, place)` | the list with `x` at that place | `insert([1, 3], 2, 2)` is `[1, 2, 3]` |
+| `position(x, y)` | where `y` is in a list or text, or `nothing` | `position([5, 6], 6)` is `2` |
+| `copies(x, n)` | a list with `x` in it `n` times | `copies(0, 3)` is `[0, 0, 0]` |
+| `pick(list)` | one at random | `pick(["a", "b"])` might be `b` |
+| `shuffle(list)` | all of them in a random order | `shuffle([1, 2, 3])` might be `[2, 3, 1]` |
+| `keys(group)` | its names | `keys((a: 1, b: 2))` is `["a", "b"]` |
+| `values(group)` | its values | `values((a: 1, b: 2))` is `[1, 2]` |
+| `get(x, key, other)` | what's there, or `other` if it's missing | `get((a: 1), "b", 0)` is `0` |
+
+**Time and the rest**
+
+| Command | Gives | Example |
+|---|---|---|
+| `date()` | now, as a group: `year` `month` `day` `weekday` `hour` `minute` `second` `text` | `date().text` might be `2027-03-14` |
+| `daysUntil(date)` | whole days from today to a `"year-month-day"`. Below 0 if it's past | `daysUntil("2027-03-14")` might be `12` |
+| `seconds()` | seconds since the program started | `seconds()` might be `4.2` |
+| `kind(x)` | the name of its kind | `kind([])` is `list` |
+| `ask([question])` | waits for the person to type, and gives the text | `ask("Your name?")` might be `Juno` |
+
+`pi` is 3.14159265359. `here` is the name of the screen that's showing.
+
+## Limits
+
+| Thing | Most |
+|---|---|
+| Items in a list, letters in a text | 200,000 |
+| Lists inside lists | 200 deep |
+| Commands calling commands | 5,000 deep |
+| Pieces on one screen | 20,000 |
+| Changes a value remembers | 1,000 or more, fewer for very big values |
+
+## Not in the language
+
+There's no `import`, classes, `null`, `return`, `print`, `let`, `+=`, `++`, `{ }` or `'single quotes'`. A program can't read files, use the internet, reach the page around it, or run code from another language.
+
+`==` and `!=` are understood, and `is` and `is not` are the way to write them.
+
+What's planned is on the roadmap. Don't use it before it's there.
+
+============================================================
+FILE: docs/parts.md
+============================================================
+
+# Screens and parts
+
+What can go on a screen, the parts that come ready-made, and how to make your own.
+
+## Built-in pieces
+
+| Piece | Shows |
+|---|---|
+| `title "Words"` | the big heading. Use one on each screen |
+| `heading "Words"` | a smaller heading |
+| `text x`, `small x` | words, or any value |
+| `button "Label": ...` | a button that runs its block |
+| `link "Label", "https://..."` | a link. Give it a screen's name to go there |
+| `field "Label", name` | a box to type in, for text or numbers |
+| `toggle "Label", name` | a switch, for yes or no |
+| `slider "Label", name, 0 to 10` | a slider |
+| `choice "Label", name, ["A", "B"]` | pick one of a list |
+| `meter 3, 10` | a bar that's 3 out of 10 full |
+| `image "https://..."` | a picture |
+| `audio "https://..."`, `video "https://..."` | a player. Video takes YouTube and Vimeo links too |
+| `row:`, `column:`, `grid:`, `card:` | holds other pieces side by side, stacked, in a grid, or in a box |
+| `line`, `space` | a thin line, a gap |
+
+`field`, `toggle`, `slider` and `choice` are linked to a value. It has to be a name, or a place inside one, like `player.name`.
+
+```takesie
+takesie 1
+name = "Juno"
+level = 4
+loud = yes
+size = "M"
+
+screen "All of them":
+  title "Hi $name"
+  row:
+    field "Name", name hint "Who's this?"
+    button "Clear": name = ""
+  card:
+    slider "Level", level, 0 to 10
+    toggle "Loud", loud
+    choice "Size", size, ["S", "M", "L"]
+    meter level, 10
+  grid across 3:
+    for n in 1 to 3: image "" about "Cover $n"
+  link "Listen", "https://example.com/listen" quiet
+```
+
+A picture that has no address, or doesn't load, shows as a colored square with its `about` words.
+
+## Options
+
+Options go at the end of the line, before the colon if there is one: `button "Save" color "teal" size 20: save()`.
+
+| Option | On | Takes |
+|---|---|---|
+| `color`, `background` | everything | a color name, a code like `"#ff6a4d"`, or `"accent"`, `"paper"`, `"ink"`, `"soft"` from the look |
+| `size` | everything | a number. Big sizes shrink to fit a phone |
+| `bold` | words | on its own, or `yes` or `no` |
+| `align` | everything | `"left"`, `"center"` or `"right"` |
+| `width` | everything | a number |
+| `quiet` | `button`, `link` | on its own. An outline in place of a fill |
+| `hint`, `lines`, `secret` | `field` | grey words, a taller box, dots in place of letters |
+| `step` | `slider` | how far each move goes |
+| `menu` | `choice` | on its own. A drop-down |
+| `about`, `round` | `image` | words for people who can't see it, a circle |
+| `about` | `audio`, `video` | its name |
+| `gap` | `row`, `column`, `card`, `grid` | the space between |
+| `wrap` | `row` | on its own. Moves on to a new line when it's full |
+| `across` | `grid` | how many side by side |
+| `key` | your own parts | something that tells each one apart |
+
+## Make your own parts
+
+A part is a piece of screen with a name. Use it the same way as a built-in piece. Parts go at the left edge of the program, and they can use other parts.
+
+```takesie
+takesie 1
+part Counter(label, step = 1):
+  count = 0
+  button "$label: $count": count + step
+
+screen "Home":
+  Counter "Likes"
+  Counter "Streams" step 100
+```
+
+**Inputs.** Give them in order after the name. An input with `=` is optional, and can also be given by name, like `step 100`.
+
+**Its own values.** `count = 0` straight inside a part gives each use its own `count`. That line only runs the first time, so the value stays when the screen draws again. A value is let go when its part leaves the screen.
+
+**Linked inputs.** An input with `@` is linked to a value outside, so the part can change it.
+
+```takesie
+takesie 1
+part Stars(@score):
+  row:
+    for n in 1 to 5:
+      button "★" if n <= score else "☆" quiet: score = n
+
+song = (name: "Slow Tide", stars: 3)
+
+screen "Rate":
+  Stars song.stars
+  text "$(song.name) has $(song.stars) stars"
+```
+
+**Holding other pieces.** `inside` marks where the block given to a part goes. It works in a button too, so a part can be a new kind of button.
+
+```takesie
+takesie 1
+part Panel(name):
+  card:
+    heading name
+    inside
+
+part BigButton(label):
+  button label size 24 color "coral": inside
+
+taps = 0
+
+screen "Home":
+  Panel "Taps":
+    text taps
+    BigButton "Tap me": taps + 1
+```
+
+**Lists of parts.** Inside a `for`, each use is told apart by its place in the list. If items can move or be removed and the part has values of its own, add a `key`.
+
+```takesie
+takesie 1
+part SongRow(name):
+  open = no
+  button name quiet: open = not open
+  if open: text "More about $name"
+
+songs = [(id: 1, name: "Slow Tide"), (id: 2, name: "Ferry")]
+
+screen "Songs":
+  for song in songs: SongRow song.name key song.id
+  button "Remove the first": if songs.length > 0: remove songs.1
+```
+
+`live`, `when` and `every` work inside a part too, and stop when it leaves the screen.
+
+## Ready-made parts
+
+These come with the language and are written in it. Make a part with the same name to replace one.
+
+**Everyday**
+
+| Part | What it does |
+|---|---|
+| `Stepper label, @amount` | minus and plus. Options: `step`, `least`, `most` |
+| `Stat value, label` | a big number with a small label |
+| `Badge words` | words on a color. Option: `color` |
+| `Tabs @current, names` | buttons to switch between things |
+| `Fold label:` | shows its block when opened |
+| `Confirm label:` | asks before it runs its block. Option: `question` |
+| `Rating label, @stars` | stars to tap. Option: `most` |
+| `TopBar name` | a back button and a name |
+| `Empty words` | a box for when there's nothing to show |
+| `UndoBar` | an undo button |
+
+**Artist and music pages**
+
+| Part | What it does |
+|---|---|
+| `Hero name` | a big name. Options: `line`, `photo` |
+| `Cover title` | artwork with a title. Options: `by`, `art`, `link` |
+| `Track number, title` | a line in a track list. Options: `length`, `link` |
+| `TourDate date, place` | a show. Options: `city`, `tickets` |
+| `Countdown name, date` | days until a release |
+| `Quote words` | a review. Option: `from` |
+| `Follow places` | a row of links from a group. Put the names in quotes to keep their capitals |
+
+```takesie
+takesie 1
+guests = 2
+tab = "Music"
+
+screen "Juno Vale":
+  Hero "Juno Vale" line "Late-night pop by the lake."
+  Tabs tab, ["Music", "Shows"]
+  if tab is "Music":
+    Track 1, "Slow Tide" length "3:12"
+    Track 2, "Paper Moon" length "2:48"
+  else:
+    TourDate "Mar 6", "Harbour Hall" city "Halifax"
+    Stepper "Tickets", guests most 8
+  Countdown "Northbound", "2030-01-01"
+  Fold "contact": link "Email", "mailto:hello@example.com" quiet
+  Follow ("Instagram": "https://instagram.com/example", "YouTube": "https://youtube.com/@example")
+```
+
+============================================================
+FILE: docs/reference.md
+============================================================
+
+# Language reference
+
+Everything the language can do, in one place. New here? Start with the guide. Need the grammar, or an example of each command? They're in the language spec.
+
+## The first line
+
+```takesie
+takesie 1
+```
+
+Every program starts with this line. Without it, the program doesn't run, check or build, and the message gives you the line to add. The number is the version of the language, so an older copy of Takesie can tell you when a program needs a newer one. Notes and empty lines can come before it.
+
+## Lines and blocks
+
+Each line does one thing. A colon starts a block, and the lines that belong to it are pushed in by two spaces. A block with one short line can stay on the same line, and `;` separates several.
+
+```takesie
+takesie 1
+ready = yes
+if ready:
+  say "Doors open"
+  say "Come in"
+if ready: say "Doors open"; say "Come in"
+```
+
+- Notes start with `//` and run to the end of the line.
+- Capitals don't matter: `Score` and `score` are the same name.
+- Inside `( )` and `[ ]` you can break a line anywhere.
+- Curly quotes and long dashes, which phones like to type, work the same as straight ones.
+- A full stop at the end of a line is ignored.
+
+## Values
+
+| Kind | Looks like |
+|---|---|
+| Number | `5`, `2.5`, `-3`, `15%` (the same as 0.15) |
+| Text | `"hello"` |
+| Yes or no | `yes`, `no` (`true` and `false` work too) |
+| List | `["One", "Two"]`, `[]` |
+| Group | `(name: "Juno", score: 0)`, `(:)` |
+| Nothing | `nothing` |
+
+Names use letters, numbers and `_`, and start with a letter. Letters from any alphabet work.
+
+Values are copies. After `b = a`, changing `a` leaves `b` alone. This is true for lists and groups too.
+
+## Changing values
+
+`=` makes a value, or changes it if the name already exists.
+
+A line that starts with a name and works something out changes that name to the answer. The first name on the line is the one that changes.
+
+```takesie
+takesie 1
+score = 10
+score + 5
+score * 2 - 1
+player = (name: "Juno", lives: 3)
+player.lives - 1
+player.level = 1
+say score, player
+```
+
+A name made inside a block only exists in that block. A name made outside it can be used and changed inside.
+
+## The past
+
+Every named value remembers what it was.
+
+| Write | To |
+|---|---|
+| `score 1 ago` | get the value one change ago. `nothing` if there wasn't one |
+| `history(score)` | get a list of every value it has had, oldest first |
+| `undo score` | go back one change |
+| `rewind score` | go back to the first value |
+| `undo` | take back everything the last tap did, however many values it changed |
+
+```takesie
+takesie 1
+score = 1
+score + 1
+score + 5
+say score 1 ago, score 2 ago, history(score)
+undo score
+say score
+rewind score
+say score
+```
+
+`ago` and `history` can look inside a group: `player.lives 1 ago`. Setting a value to what it already is doesn't count as a change.
+
+On its own, `undo` steps back through taps, typing, sliders and switches, newest first. Typing in one field counts as one change. It leaves out changes made by `every`, and changes made before the first tap.
+
+A value remembers its last 1,000 changes or more, and fewer when it's a very big list or text.
+
+## Sums and comparing
+
+| Write | Means |
+|---|---|
+| `+ - * /` | add, subtract, multiply, divide |
+| `^` | to the power of |
+| `7 mod 2` | what's left after dividing |
+| `15%` | 15 divided by 100, so `bill * 15%` |
+| `is`, `is not` | the same, not the same |
+| `< > <= >=` | less, more, at most, at least. Text compares by alphabet |
+| `has`, `in`, `not in` | looks inside a list, group or text |
+| `and`, `or`, `not` | join yes or no values |
+| `a if ready else b` | picks one of two values |
+
+`*` and `/` go before `+` and `-`. Use brackets to change that.
+
+```takesie
+takesie 1
+bill = 80
+say bill * 15%, 7 mod 2, 2 ^ 8
+say 0.1 + 0.2 is 0.3
+say "Slow Tide" has "tide", 3 in [1, 2, 3]
+say "late" if bill > 50 and bill < 100 else "early"
+```
+
+`if`, `while`, `and`, `or` and `not` need a real yes or no. A number or text there is a mistake, not a guess.
+
+## Lists
+
+Counting starts at 1.
+
+```takesie
+takesie 1
+songs = ["Slow Tide", "Paper Moon"]
+songs + "Northbound"
+songs + ["Low Light", "Ferry"]
+songs - "Ferry"
+songs.1 = "Slower Tide"
+i = 2
+say songs.first, songs.last, songs.length, songs.(i)
+remove songs.1
+say songs
+```
+
+`songs + x` adds one item, or joins on another list. `songs - x` takes out the first item that is the same. `songs[i]` works too, and means the same as `songs.(i)`.
+
+These make a new list. `it` stands for each item.
+
+| Write | Gives |
+|---|---|
+| `songs where it.plays > 100` | the items that fit |
+| `songs making it.name` | a list with something worked out from each |
+| `songs sorted` | the items in order |
+| `songs sorted by it.plays down` | sorted by something, biggest first |
+
+They can follow each other, and on a line of their own they change the list.
+
+```takesie
+takesie 1
+songs = [(name: "Slow Tide", plays: 120), (name: "Paper Moon", plays: 860), (name: "Ferry", plays: 40)]
+say songs where it.plays > 50 sorted by it.plays down making it.name
+songs where it.plays > 50
+say songs.length
+```
+
+## Groups
+
+A group holds values by name.
+
+```takesie
+takesie 1
+song = (name: "Slow Tide", plays: 120)
+song.plays + 1
+song.mood = "calm"
+key = "name"
+say song.name, song.(key), song has "mood"
+remove song.mood
+for value, name in song: say "$name: $value"
+```
+
+Names in a group come out in small letters. To keep capitals or spaces, put them in quotes: `("Slow Tide": 12)`, and read them with `votes."Slow Tide"` or `votes.(name)`.
+
+Setting a name that isn't there adds it. Reading one that isn't there is a mistake. Use `get(song, "mood", "none")` when you're not sure. `a + b` joins two groups, and `b` wins where both have a name.
+
+## Text
+
+Inside quotes, `$name` puts in a value, `$song.name` looks inside it, and `$( )` works something out. Write `$$` for a dollar sign next to a letter, and `""` for a quote mark. A dollar sign before a number is just a dollar sign.
+
+```takesie
+takesie 1
+name = "Juno"
+price = 12.5
+say "Hi $name, that's $(money(price * 2))"
+say "She said ""louder"". It cost $5."
+say name.length, name.1, name + " Vale"
+```
+
+To join text and a number, put both inside quotes: `"Score: $score"`. `"Score: " + score` is a mistake.
+
+## Choosing and repeating
+
+```takesie
+takesie 1
+score = 7
+if score > 9: say "Wow"
+else if score > 5: say "Good"
+else: say "Keep going"
+
+repeat 2: say "again"
+repeat 2 as n: say "round $n"
+for i in 1 to 3: say i
+for i in 10 to 0 by -5: say i
+for song, i in ["Slow Tide", "Ferry"]: say "$i. $song"
+n = 3
+while n > 0: n - 1
+forever:
+  n + 1
+  if n is 2: skip
+  if n > 3: stop
+  say n
+```
+
+- `stop` leaves the loop, and `skip` jumps to the next round.
+- `for x in list where it > 2:` only goes through the items that fit.
+- Changing an item inside `for` changes the list, and `remove item` takes it out. This works when you loop over a name, or a place inside one. It doesn't work on a list made on the spot.
+- `finish` ends the whole program.
+- `wait 2` pauses for two seconds. The rest of the app keeps working.
+
+## Commands of your own
+
+```takesie
+takesie 1
+double(n) = n * 2
+
+total(list, extra = 0):
+  sum = extra
+  for n in list: sum + n
+  give sum
+
+say double(4), total([1, 2, 3]), total([1, 2, 3], 10)
+```
+
+- `name(inputs) = answer` works something out in one line.
+- `name(inputs):` runs a block. `give` hands back an answer and leaves. Without `give`, the answer is `nothing`.
+- An input with `=` is optional.
+- Inputs are copies. A command can change values made outside it by name.
+- Commands can be used before the line that makes them, can call themselves, and can be passed around by name.
+
+## Live values, when and every
+
+```takesie
+takesie 1
+price = 10
+live total = price * 2
+when total > 25: say "That's a lot: $total"
+when price changes: say "Price was $(price 1 ago), now $price"
+price = 12
+price = 15
+```
+
+- `live name = ...` works itself out again when anything it uses changes. It can't be set by hand.
+- `when something:` runs its block each time `something` turns from no to yes. If it's already yes at the start, it runs right away.
+- `when name changes:` runs its block after each change.
+- `every 1:` runs its block again and again, with that many seconds between. It starts after the first gap.
+
+`when` and `every` go at the left edge of the program, or straight inside a screen or part.
+
+## Screens
+
+A program with a `screen` is an app. The first one shows first. See screens and parts for everything that can go on one.
+
+```takesie
+takesie 1
+name = "you"
+
+screen "Home":
+  title "Hi $name"
+  field "Your name", name
+  button "Next": go "Second"
+
+screen "Second":
+  text "That's all, $name."
+  button "Back": go back
+```
+
+- A screen shows values. It can't change them while it draws. Changes go in a button, a `when` or an `every`.
+- It draws again by itself whenever something it shows changes.
+- `go "Name"` moves to a screen, `go back` returns, and `here` is the name of the screen that's showing.
+- `look` picks a style: `look "clean"`, `look "dark"` or `look "bright"`. Add any of `accent`, `paper`, `ink`, `font` and `corners` to change it: `look "dark" accent "hotpink" corners 0`. Fonts are `"plain"`, `"rounded"`, `"serif"` and `"mono"`.
+
+## Saving
+
+```takesie
+takesie 1
+keep best = 0
+best + 1
+say "Best so far: $best"
+```
+
+`keep name = value` starts with that value the first time, and with whatever it was last time after that. It's saved on the visitor's own device, in their browser, so other people can't see it and clearing the browser's data removes it. Don't keep passwords.
+
+## When things go wrong
+
+```takesie
+takesie 1
+try:
+  say number("ten")
+oops why:
+  say "That didn't work: $why"
+
+check(age):
+  if age < 0: fail "An age can't be below 0"
+  give age
+
+try: say check(-1)
+oops why: say why
+```
+
+A mistake outside `try` stops that tap or that program, and says which line it's on and how to fix it. The rest of the app keeps working.
+
+## Built-in commands
+
+**Numbers**
+
+| Command | Gives |
+|---|---|
+| `round(n)`, `round(n, 2)` | the nearest whole number, or that many decimals |
+| `floor(n)`, `ceiling(n)` | the whole number below, or above |
+| `abs(n)`, `sqrt(n)` | without its minus sign, square root |
+| `min(a, b)`, `max(a, b)`, `sum(a, b)`, `average(a, b)` | also take one list |
+| `sin(n)`, `cos(n)`, `pi` | in degrees |
+| `random(1, 6)` | a random whole number |
+| `number("12")`, `number(x, 0)` | text as a number, with something to use if it isn't one |
+
+**Text**
+
+| Command | Gives |
+|---|---|
+| `text(x)` | any value as text |
+| `money(n)`, `money(n, "€")` | `$1,234.50` |
+| `commas(n)`, `fixed(n, 2)` | `1,234`, `2.50` |
+| `upper(t)`, `lower(t)`, `trim(t)` | capitals, small letters, no spaces at the ends |
+| `split(t, ",")`, `join(list, ", ")` | text to list, list to text |
+| `replace(t, "a", "b")` | every `a` as `b` |
+| `starts(t, "a")`, `ends(t, "a")` | yes or no. Capitals count |
+
+**Lists and groups**
+
+| Command | Gives |
+|---|---|
+| `length(x)` | how many items, or letters |
+| `pick(list)`, `shuffle(list)` | one at random, all in a random order |
+| `reverse(x)`, `unique(list)` | backwards, no repeats |
+| `slice(x, 2, 4)` | items 2 to 4 |
+| `insert(list, x, 1)` | a copy with `x` at that place |
+| `position(list, x)` | where it is, or `nothing` |
+| `copies(x, 3)` | a list with `x` in it three times. `join(copies("ha", 3), "")` makes `hahaha` |
+| `keys(group)`, `values(group)` | its names, its values |
+| `get(x, key, other)` | what's there, or `other` |
+
+**Time and the rest**
+
+| Command | Gives |
+|---|---|
+| `date()` | a group with `year`, `month`, `day`, `weekday`, `hour`, `minute`, `second` and `text` |
+| `daysUntil("2027-03-14")` | whole days from today, below 0 if it's past |
+| `seconds()` | seconds since the program started |
+| `kind(x)` | `"number"`, `"text"`, `"yes or no"`, `"list"`, `"group"`, `"command"` or `"nothing"` |
+| `ask("Your name?")` | what the person types |
+
+## Words you can't use as names
+
+`if else while for in when give try oops part screen and or not is mod where making sorted has yes no true false nothing inside live keep say`
+
+Other words, like `count`, `text` or `list`, are fine as names.
+
+## Limits
+
+| Thing | Most |
+|---|---|
+| Items in a list, letters in a text | 200,000 |
+| Lists inside lists | 200 deep |
+| Commands calling commands | 5,000 deep |
+| Pieces on one screen | 20,000 |
+
+Going past a limit is an ordinary mistake with a clear message. A loop that never ends doesn't freeze the page, and the app can always be stopped.
+
+============================================================
+FILE: docs/ai-mistakes.md
+============================================================
+
+# Mistakes AIs make in Takesie
+
+For an AI that writes Takesie, and for people reading what it wrote. AIs know Python and JavaScript very well, so they slip into them. Each one here has the wrong version, the message it gives, and the right version.
+
+Read the language on one page first.
+
+## Leaving out the first line
+
+Wrong:
+
+```takesie wrong
+say "Hello"
+```
+
+```text
+Line 1: This program is missing its first line.
+
+  1 | say "Hello"
+      ^^^
+
+Put this line at the very top:
+takesie 1
+```
+
+Right:
+
+```takesie
+takesie 1
+say "Hello"
+```
+
+Always write it, even in a small sample.
+
+## Adding with `+=` as in Python
+
+Wrong:
+
+```takesie wrong
+takesie 1
+score = 0
+score += 1
+```
+
+```text
+Line 3: There’s no += here.
+
+  3 | score += 1
+             ^
+
+A line that starts with a name already changes it, so just write: score + 1
+```
+
+Right:
+
+```takesie
+takesie 1
+score = 0
+score + 1
+say score
+```
+
+A line that starts with a name and does a sum changes that name. The same goes for `-`, `*` and `/`, and there's no `++`.
+
+## Using `=` to compare
+
+Wrong:
+
+```takesie wrong
+takesie 1
+name = "Juno"
+if name = "Juno": say "Hi"
+```
+
+```text
+Line 3: I expected a colon here but found “=”.
+
+  3 | if name = "Juno": say "Hi"
+              ^
+
+To compare two values write is, like score is 5.
+```
+
+Right:
+
+```takesie
+takesie 1
+name = "Juno"
+if name is "Juno": say "Hi"
+```
+
+Write `is` and `is not`.
+
+## Checking a value as if it were yes or no
+
+Wrong:
+
+```takesie wrong
+takesie 1
+songs = []
+if not songs: say "Empty"
+```
+
+```text
+Line 3: The word not needs a yes or no, and this is a list.
+
+  3 | if not songs: say "Empty"
+             ^^^^^
+```
+
+Right:
+
+```takesie
+takesie 1
+songs = []
+if songs.length is 0: say "Empty"
+```
+
+Numbers, text and lists are never yes or no. For text write `if name is "":`, and for a missing value `if found is nothing:`.
+
+## Joining text and a number with `+` signs
+
+Wrong:
+
+```takesie wrong
+takesie 1
+count = 3
+say "You have " + count + " songs"
+```
+
+```text
+Line 3: I can’t add text and a number.
+
+  3 | say "You have " + count + " songs"
+          ^^^^^^^^^^^^^^^^^^^
+
+To join them as text, put both inside quotes, like "Score: $score"
+```
+
+Right:
+
+```takesie
+takesie 1
+count = 3
+say "You have $count songs"
+```
+
+Two texts can be added. Text and a number can't.
+
+## Counting from 0
+
+Wrong:
+
+```takesie wrong
+takesie 1
+songs = ["Slow Tide", "Ferry"]
+say songs.0
+```
+
+```text
+Line 3: songs doesn’t have that item.
+
+  3 | say songs.0
+          ^^^^^^^
+
+It has 2 items, so there’s no number 0. Counting starts at 1.
+```
+
+Right:
+
+```takesie
+takesie 1
+songs = ["Slow Tide", "Ferry"]
+say songs.1, songs.last
+for i in 1 to songs.length: say songs.(i)
+```
+
+The first item is 1, and `1 to 3` includes the 3. `songs.i` looks for something called i, so write `songs.(i)`.
+
+## Writing `return` or `print`
+
+Wrong:
+
+```takesie wrong
+takesie 1
+double(n):
+  return n * 2
+say double(4)
+```
+
+```text
+Line 3: “return” isn’t a word Takesie knows.
+
+  3 |   return n * 2
+        ^^^^^^
+
+To hand back an answer write: give total
+```
+
+Right:
+
+```takesie
+takesie 1
+double(n):
+  give n * 2
+say double(4)
+```
+
+It's `give` and `say`. Short ones fit on a line: `double(n) = n * 2`.
+
+## Making a list with round brackets
+
+Wrong:
+
+```takesie wrong
+takesie 1
+sizes = ("S", "M")
+```
+
+```text
+Line 2: A list goes in square brackets.
+
+  2 | sizes = ("S", "M")
+                  ^
+
+Like ["One", "Two"]
+```
+
+Right:
+
+```takesie
+takesie 1
+sizes = ["S", "M"]
+shirt = (size: "M", price: 30)
+say sizes, shirt.price
+```
+
+Square brackets make lists. Round ones make groups, and every value in a group has a name.
+
+## Commas or `=` in options
+
+Wrong:
+
+```takesie wrong
+takesie 1
+screen "Home":
+  text "Hi", size = 40
+```
+
+```text
+Line 3: I didn’t expect “=” here.
+
+  3 |   text "Hi", size = 40
+                        ^
+
+Options go at the end of the line, like size 40 color "coral".
+```
+
+Right:
+
+```takesie
+takesie 1
+screen "Home":
+  text "Hi" size 40 color "coral" bold
+```
+
+Inputs come first, with commas between them. Options follow with nothing between.
+
+## Changing a value while the screen draws
+
+Wrong:
+
+```takesie wrong
+takesie 1
+total = 0
+screen "Home":
+  for n in [1, 2, 3]: total + n
+  text total
+```
+
+```text
+Line 4: A screen can’t change “total” while it’s being drawn.
+
+  4 |   for n in [1, 2, 3]: total + n
+                            ^^^^^^^^^
+
+Put the change in a button, a when or an every.
+```
+
+Right:
+
+```takesie
+takesie 1
+live total = sum([1, 2, 3])
+screen "Home":
+  text total
+```
+
+A screen only shows. Work things out with `live` or a command, and change things in a button, `when` or `every`.
+
+## Linking a field to text in quotes
+
+Wrong:
+
+```takesie wrong
+takesie 1
+screen "Home":
+  field "Name", ""
+```
+
+```text
+Line 3: This has to be the name of a value that can change.
+
+  3 |   field "Name", ""
+                      ^^
+
+Make one first, like: name = ""
+```
+
+Right:
+
+```takesie
+takesie 1
+name = ""
+screen "Home":
+  field "Name", name
+```
+
+`field`, `toggle`, `slider` and `choice` need the name of a value, made above the screen.
+
+## Changing a `live` value
+
+Wrong:
+
+```takesie wrong
+takesie 1
+price = 10
+live total = price * 2
+screen "Home":
+  button "Reset": total = 0
+```
+
+```text
+Line 5: “total” can’t be changed.
+
+  5 |   button "Reset": total = 0
+                        ^^^^^^^^^
+
+It’s live, so it works itself out from other values. Change those instead.
+```
+
+Right:
+
+```takesie
+takesie 1
+price = 10
+live total = price * 2
+screen "Home":
+  text total
+  button "Reset": price = 0
+```
+
+Change what it's worked out from.
+
+## Making a name in a block and using it outside
+
+Wrong:
+
+```takesie wrong
+takesie 1
+score = 9
+if score > 5: word = "Good"
+else: word = "Hm"
+say word
+```
+
+```text
+Line 5: “word” only exists inside the block that makes it.
+
+  5 | say word
+          ^^^^
+
+It’s made on line 4. To use it here, give it a starting value before that block.
+```
+
+Right:
+
+```takesie
+takesie 1
+score = 9
+word = "Good" if score > 5 else "Hm"
+say word
+```
+
+A new name lives in its block. Choose in one line, or give it a value above the `if`.
+
+## Naming the inputs of a command
+
+Wrong:
+
+```takesie wrong
+takesie 1
+area(w, h) = w * h
+say area(w: 2, h: 3)
+```
+
+```text
+Line 3: Inputs to a command don’t take names.
+
+  3 | say area(w: 2, h: 3)
+               ^
+```
+
+Right:
+
+```takesie
+takesie 1
+area(w, h) = w * h
+say area(2, 3)
+```
+
+Commands take inputs in order. Only parts take them by name, as options: `Counter "Likes" step 10`.
+
+## Breaking a line outside brackets
+
+Wrong:
+
+```takesie wrong
+takesie 1
+a = 1
+b = 2
+if a is 1 and
+  b is 2: say "Both"
+```
+
+```text
+Line 4: Something is missing after “and”. I found the end of the line instead of a value.
+
+  4 | if a is 1 and
+                ^^^
+
+A value is a number, "some text", a name, yes, no or a list.
+```
+
+Right:
+
+```takesie
+takesie 1
+a = 1
+b = 2
+if (a is 1 and
+  b is 2): say "Both"
+```
+
+A line can only break inside `( )` or `[ ]`.
+
+## Things that run but aren't what you meant
+
+These give no message, so watch for them.
+
+- **`songs - 1` doesn't remove the first song.** It takes out an item that is the number 1. Write `remove songs.1`.
+- **`total = price * count` doesn't update itself.** It's worked out once. Write `live total = price * count`.
+- **`songs where it.plays > 5` on a line of its own changes `songs`.** To only look, use it in a value: `popular = songs where it.plays > 5`, or loop with `for song in songs where song.plays > 5:`.
+- **`copies("-", 3)` is a list.** For one text write `join(copies("-", 3), "")`.
+- **`"a" is "A"` is no,** but `"Apple" has "app"` is yes. `is` minds capitals, `has` doesn't.
+- **`(Food: 1)` holds the name `food`.** Names in a group lose their capitals. When people will see them, use quotes: `("Food": 1)`.
+- **A part that keeps values of its own in a `for` needs a `key`** when items can move or be removed. Without one, the values stay with the position.
+- **A field linked to `0` only takes numbers.** For words, start with `""`.
+
+## Things that don't exist
+
+Don't write these, and tell the person when they ask for one. The roadmap has what's planned.
+
+- `import`, packages, modules, or more than one file
+- `fetch`, or loading data from the internet
+- forms that send, email, sign-in, accounts, databases, payments
+- data shared between visitors. `keep` is only on one device
+- HTML, CSS or JavaScript inside a program
+- a web address for each screen
+- animations, tables, drag and drop, pop-ups, keyboard shortcuts
+- an install command, a package or a command line tool for people to use
+
+## Before you answer
+
+1. Is the first line `takesie 1`?
+2. Does every `if`, `else`, `for`, `button`, `screen` and `part` line have its colon, with two spaces in for what's inside?
+3. Do all changes happen in a `button`, `when`, `every` or command, and none straight in a `screen` or `part`?
+4. Does every name have a value above the first line that reads it?
+5. Is everything a person can change linked to a name?
+6. Is there an `undo` button? It costs one line, and people like it.
+7. Did you give the whole program, and say what it can't do?
+
+============================================================
+FILE: docs/ai-examples.md
+============================================================
+
+# From a request to a program
+
+What someone might ask, and a good answer in Takesie. It's for AIs to learn the style from, and for people to see what to ask for. Every program is whole and runs.
+
+## "Make me a tip calculator"
+
+```takesie
+takesie 1
+bill = 50
+tip = 15
+people = 1
+live each = bill * (1 + tip / 100) / people
+
+screen "Tip":
+  title "$(money(each)) each"
+  field "Bill", bill
+  slider "Tip %", tip, 0 to 30
+  Stepper "People", people least 1 most 20
+  button "Undo" quiet: undo
+```
+
+**Why like this:** the answer is `live`, so there's no Calculate button. `bill` starts as a number, so the field only takes numbers.
+
+## "A to-do list that saves"
+
+```takesie
+takesie 1
+keep tasks = []
+draft = ""
+
+addTask():
+  if trim(draft) is "": give
+  tasks + (text: trim(draft), done: no)
+  draft = ""
+
+screen "To do":
+  title "$(length(tasks where not it.done)) to do"
+  row:
+    field "New task", draft
+    button "Add": addTask()
+  for task in tasks:
+    row:
+      toggle task.text, task.done
+      button "×" quiet: remove task
+  if tasks.length is 0: Empty "Nothing to do."
+  button "Undo" quiet: undo
+```
+
+**Why like this:** `keep` saves the list on their device. The toggle is linked straight to the item. The empty list has words of its own.
+
+## "A quiz about my band"
+
+```takesie
+takesie 1
+// Change the questions to yours. right is the number of the right answer.
+questions = [
+  (ask: "Where did we play our first show?", answers: ["A garage", "A church", "A boat"], right: 3),
+  (ask: "Who sings on Paper Moon?", answers: ["Juno", "Kit", "Sol"], right: 1),
+]
+number = 1
+score = 0
+live question = questions.(number)
+
+answer(i):
+  if i is question.right: score + 1
+  if number < questions.length: number + 1
+  else: go "Score"
+
+screen "Quiz":
+  small "Question $number of $(questions.length)"
+  title question.ask
+  for words, i in question.answers:
+    button words quiet width 320: answer(i)
+
+screen "Score":
+  title "$score out of $(questions.length)"
+  button "Play again":
+    rewind number
+    rewind score
+    go "Quiz"
+```
+
+**Why like this:** the questions are a list, so the person can add more without touching anything else. The note says how.
+
+## "A countdown to my release"
+
+```takesie
+takesie 1
+look "dark" accent "hotpink"
+
+screen "Northbound":
+  title "Northbound"
+  image "" about "Northbound cover"
+  Countdown "Northbound", "2030-06-14"
+  link "Save it for later", "https://example.com/northbound"
+```
+
+**Why like this:** `Countdown` is ready-made and handles the day itself and the days after. Say which date and links are stand-ins.
+
+## "Something to split chores"
+
+```takesie
+takesie 1
+people = ["Juno", "Kit", "Sol"]
+chores = ["Dishes", "Bins", "Vacuum", "Laundry"]
+order = people
+
+screen "Chores":
+  title "This week"
+  for chore, i in chores:
+    row:
+      text chore bold
+      text order.((i - 1) mod order.length + 1) align "right"
+  button "Shuffle": order = shuffle(people)
+  button "Undo" quiet: undo
+```
+
+**Why like this:** `mod` goes round the people again when there are more chores than people. Counting starts at 1, so take 1 off first and add it back after.
+
+## "A dice roller for game night"
+
+```takesie
+takesie 1
+sides = 6
+count = 2
+rolls = []
+
+screen "Dice":
+  if rolls.length > 0: title "$(sum(rolls))"
+  else: title "Ready?"
+  text join(rolls, " + ") size 24
+  choice "Sides", sides, [4, 6, 8, 10, 12, 20]
+  Stepper "Dice", count least 1 most 10
+  button "Roll": rolls = (1 to count) making random(1, sides)
+```
+
+**Why like this:** `(1 to count) making random(1, sides)` rolls once for each die.
+
+## "A budget tracker"
+
+```takesie
+takesie 1
+keep entries = []
+name = ""
+amount = 0
+way = "Out"
+live left = sum(entries making (it.amount if it.cameIn else 0 - it.amount))
+
+add():
+  if trim(name) is "" or amount <= 0: give
+  entries + (name: trim(name), amount: amount, cameIn: way is "In")
+  name = ""
+  amount = 0
+
+screen "Budget":
+  title money(left)
+  card:
+    choice "Money", way, ["In", "Out"]
+    field "What for", name
+    field "How much", amount
+    button "Add": add()
+  for entry in entries:
+    row:
+      text entry.name
+      text money(entry.amount if entry.cameIn else 0 - entry.amount) align "right" bold
+      button "×" quiet: remove entry
+  button "Undo" quiet: undo
+```
+
+**Why like this:** `in` is one of the language's own words, so it can't be a name.
+
+## "A menu for my café"
+
+```takesie
+takesie 1
+look "clean" accent "seagreen" font "serif"
+menu = (
+  "Drinks": [(name: "Flat white", price: 4.5), (name: "Mint tea", price: 3)],
+  "Food": [(name: "Toast", price: 5), (name: "Soup", price: 8.5)],
+)
+tab = "Drinks"
+
+screen "Menu":
+  title "Harbour Café"
+  Tabs tab, keys(menu)
+  for item in menu.(tab):
+    row:
+      text item.name bold
+      text money(item.price) align "right"
+  line
+  link "Call us", "tel:+15555550100"
+```
+
+**Why like this:** the tabs come from the menu itself, so a new section shows up by itself. `menu.(tab)` uses the value of `tab` as the name. The names are in quotes because plain names in a group lose their capitals.
+
+## "A breathing exercise"
+
+```takesie
+takesie 1
+look "dark"
+steps = [(say: "Breathe in", time: 4), (say: "Hold", time: 4), (say: "Breathe out", time: 6)]
+step = 1
+left = steps.1.time
+running = no
+
+every 1:
+  if running:
+    left - 1
+    if left is 0:
+      step = step mod steps.length + 1
+      left = steps.(step).time
+
+screen "Breathe":
+  title steps.(step).say align "center"
+  text left size 96 bold align "center"
+  meter left, steps.(step).time
+  button "Stop" if running else "Start" align "center": running = not running
+```
+
+**Why like this:** the steps are a list, so the times are easy to change. `step mod 3 + 1` goes 1, 2, 3, then back to 1.
+
+## "Work out what I need on the final exam"
+
+```takesie
+takesie 1
+now = 72
+goal = 80
+worth = 40
+live need = (goal - now * (100 - worth) / 100) / (worth / 100)
+
+screen "Final":
+  if need <= 0: title "You've already got it"
+  else if need > 100: title "Not possible, sorry"
+  else: title "You need $(ceiling(need))%"
+  slider "My grade now", now, 0 to 100
+  slider "The grade I want", goal, 0 to 100
+  slider "The final is worth, %", worth, 5 to 100 step 5
+```
+
+**Why like this:** it covers the two odd cases as well as the ordinary one.
+
+## "A login page"
+
+Takesie can't sign people in, so say so first, then offer what it can do. A good answer:
+
+> Takesie can't do accounts or logins yet. If you want the app to greet people by name on their own device, this does that. It isn't secure, so don't put anything private behind it.
+
+```takesie
+takesie 1
+keep name = ""
+draft = ""
+
+screen "Hello":
+  if name is "":
+    title "What's your name?"
+    field "Name", draft
+    button "Save": name = trim(draft)
+  else:
+    title "Hi $name"
+    button "That's not me" quiet: name = ""
+```
+
+**Why like this:** never make a page that looks like a login but isn't one.
+
+## "Sort these numbers without using sorted"
+
+```takesie
+takesie 1
+sortUp(list):
+  if list.length < 2: give list
+  middle = list.1
+  rest = slice(list, 2, list.length)
+  give sortUp(rest where it < middle) + [middle] + sortUp(rest where it >= middle)
+
+say sortUp([5, 3, 8, 1, 9, 2])
+```
+
+It shows:
+
+```text
+[1, 2, 3, 5, 8, 9]
+```
+
+**Why like this:** there's no screen to show, so `say` is enough.
+
+## What makes these good answers
+
+- The whole program, starting with `takesie 1`.
+- Things to change, such as songs and questions, at the top in a list.
+- `live` for anything worked out, in place of a button that works it out.
+- An `undo` button wherever people change things.
+- Words for when a list is empty.
+- An honest line about what can't be done, before the code.
+- Made-up names, dates and links pointed out, so nobody publishes them by accident.
+
+============================================================
+FILE: docs/errors.md
+============================================================
+
+# When something goes wrong
+
+Every mistake comes with the line, the exact spot, what went wrong and usually how to fix it. This page has the common ones, with the message as you'll see it.
+
+```takesie wrong
+takesie 1
+score = 5
+say scroe
+```
+
+```text
+Line 3: I don’t know what “scroe” is.
+
+  3 | say scroe
+          ^^^^^
+
+Did you mean score?
+```
+
+- **Line 3** is where it noticed. When that line looks right, look at the one above it.
+- **The `^^^^^`** points at the exact spot.
+- **The last line** is a suggestion. It's often right, and sometimes it's only a guess.
+
+Many mistakes are found before anything runs: names it doesn't know, blocks that don't line up, options that don't exist. Others, such as dividing by zero, only show when that line runs. When a mistake happens after a tap, that tap stops and the rest of the app keeps working.
+
+**Using an AI?** Copy the whole message back to it. It has everything the AI needs.
+
+## The first line is missing
+
+```takesie wrong
+say "Hello"
+```
+
+```text
+Line 1: This program is missing its first line.
+
+  1 | say "Hello"
+      ^^^
+
+Put this line at the very top:
+takesie 1
+```
+
+Every program starts with `takesie 1`, on a line of its own.
+
+## A line starts with a word from another language
+
+```takesie wrong
+takesie 1
+print("Hello")
+```
+
+```text
+Line 2: “print” isn’t a word Takesie knows.
+
+  2 | print("Hello")
+      ^^^^^
+
+To show something write: say "hello"
+```
+
+Takesie has words of its own. It knows many words from other languages, such as `let`, `def`, `return` and `elif`, and says what to write in their place.
+
+## A line starts with text or a number
+
+```takesie wrong
+takesie 1
+"Hello"
+```
+
+```text
+Line 2: A line can’t start with this text.
+
+  2 | "Hello"
+      ^^^^^^^
+
+To show something write: say "Hello"
+```
+
+A line starts with something to do, or with a name that changes.
+
+## The colon is missing
+
+```takesie wrong
+takesie 1
+score = 5
+if score > 3
+  say "Good"
+```
+
+```text
+Line 3: I expected a colon here.
+
+  3 | if score > 3
+                 ^
+
+A colon starts what belongs to if.
+```
+
+Lines that start a block end with a colon: `if`, `else`, `for`, `while`, `repeat`, `button`, `screen`, `part` and the rest.
+
+## Nothing is pushed in
+
+```takesie wrong
+takesie 1
+if yes:
+say "Hi"
+```
+
+```text
+Line 2: There’s nothing inside this if.
+
+  2 | if yes:
+      ^^
+
+Push the lines that belong to it in by two spaces.
+```
+
+The lines that belong to a block go under it, two spaces further in.
+
+## A line is pushed in too far
+
+```takesie wrong
+takesie 1
+if yes:
+  say "One"
+    say "Two"
+```
+
+```text
+Line 4: This line is pushed in further than the one above it.
+
+  4 |     say "Two"
+          ^^^
+
+Line it up with the line above, or end the line above with a colon.
+```
+
+Lines in the same block start at the same place.
+
+## A line lines up with nothing
+
+```takesie wrong
+takesie 1
+if yes:
+    say "One"
+  say "Two"
+```
+
+```text
+Line 4: This line doesn’t line up with anything above it.
+
+  4 |   say "Two"
+        ^^^
+
+Give it the same number of spaces as the block it belongs to.
+```
+
+Use two spaces for each step in, everywhere.
+
+## A name it doesn't know
+
+```takesie wrong
+takesie 1
+score = 5
+scroe + 1
+```
+
+```text
+Line 3: I don’t know what “scroe” is.
+
+  3 | scroe + 1
+      ^^^^^
+
+Did you mean score?
+```
+
+Usually a spelling mistake. It suggests the closest name it knows.
+
+## A name used before it has a value
+
+```takesie wrong
+takesie 1
+say total
+total = 5
+```
+
+```text
+Line 2: “total” doesn’t have a value yet.
+
+  2 | say total
+          ^^^^^
+
+It gets one on line 3, which hasn’t run yet. Move that line up.
+```
+
+Programs run from the top, so a value has to be made above the line that uses it. Commands and parts can go anywhere.
+
+## A name that only lives in a block
+
+```takesie wrong
+takesie 1
+if yes:
+  word = "Hi"
+say word
+```
+
+```text
+Line 4: “word” only exists inside the block that makes it.
+
+  4 | say word
+          ^^^^
+
+It’s made on line 3. To use it here, give it a starting value before that block.
+```
+
+A name made inside a block is gone when the block ends. Give it a value above the block first, and change it inside.
+
+## One of the language's own words as a name
+
+```takesie wrong
+takesie 1
+where = "Halifax"
+```
+
+```text
+Line 2: A line can’t start with “where”.
+
+  2 | where = "Halifax"
+      ^^^^^
+
+It’s one of Takesie’s own words, so it can’t be a name.
+```
+
+The list is short. Pick a longer name, such as `whereAt`.
+
+## The quotes never close
+
+```takesie wrong
+takesie 1
+say "Hello
+```
+
+```text
+Line 2: This text never closes.
+
+  2 | say "Hello
+          ^^^^^^
+
+Add a " where the text should stop.
+```
+
+Text starts and stops on the same line. For a new line inside text, write `\n`.
+
+## Single quotes
+
+```takesie wrong
+takesie 1
+say 'Hello'
+```
+
+```text
+Line 2: I don’t know what ' means here.
+
+  2 | say 'Hello'
+          ^
+
+Text goes in double quotes, like "hello".
+```
+
+Text always takes double quotes.
+
+## Adding text and a number
+
+```takesie wrong
+takesie 1
+score = 5
+say "Score: " + score
+```
+
+```text
+Line 3: I can’t add text and a number.
+
+  3 | say "Score: " + score
+          ^^^^^^^^^^^^^^^^^
+
+To join them as text, put both inside quotes, like "Score: $score"
+```
+
+Put the value inside the text: `"Score: $score"`.
+
+## Text that looks like a number
+
+```takesie wrong
+takesie 1
+price = "20"
+say price * 2
+```
+
+```text
+Line 3: I can’t multiply text and a number.
+
+  3 | say price * 2
+          ^^^^^^^^^
+
+The text looks like a number. Turn it into one with number(...).
+```
+
+Leave the quotes off, or turn it into a number with `number(price)`.
+
+## A comma in a big number
+
+```takesie wrong
+takesie 1
+plays = 1,200
+```
+
+```text
+Line 2: I didn’t expect “,” here.
+
+  2 | plays = 1,200
+               ^
+
+If this is one big number, leave the comma out, like 1000.
+```
+
+Write `1200`. To show the comma, use `commas(plays)`.
+
+## Dividing by zero
+
+```takesie wrong
+takesie 1
+songs = []
+say 30 / songs.length
+```
+
+```text
+Line 3: Nothing can be divided by 0.
+
+  3 | say 30 / songs.length
+          ^^^^^^^^^^^^^^^^^
+
+Check the number after the / first.
+```
+
+Check first: `if songs.length > 0:`.
+
+## `=` in a check
+
+```takesie wrong
+takesie 1
+score = 5
+if score = 5: say "Five"
+```
+
+```text
+Line 3: I expected a colon here but found “=”.
+
+  3 | if score = 5: say "Five"
+               ^
+
+To compare two values write is, like score is 5.
+```
+
+One `=` gives a value. To compare, write `is`.
+
+## A check that isn't yes or no
+
+```takesie wrong
+takesie 1
+songs = ["Ferry"]
+if songs.length: say "Songs"
+```
+
+```text
+Line 3: if needs a yes or no, and this is a number.
+
+  3 | if songs.length: say "Songs"
+         ^^^^^^^^^^^^
+```
+
+Say what you're checking: `if songs.length > 0:`.
+
+## A check with nothing to do
+
+```takesie wrong
+takesie 1
+score = 5
+score is 5
+```
+
+```text
+Line 3: This compares two values but doesn’t do anything with the answer.
+
+  3 | score is 5
+      ^^^^^^^^^^
+
+To act on it write: if score is 5:
+```
+
+A check needs an `if` in front, or a name to keep the answer: `won = score is 5`.
+
+## Adding with `+=` as in Python
+
+```takesie wrong
+takesie 1
+score = 5
+score += 1
+```
+
+```text
+Line 3: There’s no += here.
+
+  3 | score += 1
+             ^
+
+A line that starts with a name already changes it, so just write: score + 1
+```
+
+`score + 1` on a line of its own is enough.
+
+## Changing a live value
+
+```takesie wrong
+takesie 1
+price = 10
+live total = price * 2
+total = 50
+```
+
+```text
+Line 4: “total” can’t be changed.
+
+  4 | total = 50
+      ^^^^^^^^^^
+
+It’s live, so it works itself out from other values. Change those instead.
+```
+
+Change what it's worked out from, here `price`.
+
+## An item that isn't there
+
+```takesie wrong
+takesie 1
+songs = ["Ferry", "Slow Tide"]
+say songs.3
+```
+
+```text
+Line 3: songs doesn’t have that item.
+
+  3 | say songs.3
+          ^^^^^^^
+
+It has 2 items, so there’s no number 3.
+```
+
+Counting starts at 1 and stops at `songs.length`. `get(songs, 3, "")` gives something else when the item is missing.
+
+## A name a group doesn't have
+
+```takesie wrong
+takesie 1
+song = (name: "Ferry", plays: 40)
+say song.title
+```
+
+```text
+Line 3: song has nothing called title.
+
+  3 | say song.title
+          ^^^^^^^^^^
+
+It has name, plays.
+```
+
+Reading needs a name that's there. Setting a new one adds it: `song.title = "Ferry"`.
+
+## Round brackets for a list
+
+```takesie wrong
+takesie 1
+songs = ("Ferry", "Slow Tide")
+```
+
+```text
+Line 2: A list goes in square brackets.
+
+  2 | songs = ("Ferry", "Slow Tide")
+                      ^
+
+Like ["One", "Two"]
+```
+
+Lists take square brackets. Round ones are for groups, with a name for each value.
+
+## Going through a number
+
+```takesie wrong
+takesie 1
+for i in 5: say i
+```
+
+```text
+Line 2: I can only go through a list, a group or text, and this is a number.
+
+  2 | for i in 5: say i
+               ^
+
+To count write: for i in 1 to 5:
+```
+
+Count with `to`.
+
+## The wrong number of inputs
+
+```takesie wrong
+takesie 1
+double(n) = n * 2
+say double(2, 3)
+```
+
+```text
+Line 3: “double” takes 1 input, and this gives it 2.
+
+  3 | say double(2, 3)
+          ^^^^^^^^^^^^
+
+They are: n.
+```
+
+Give the inputs in order. Ones with `=` can be left out.
+
+## A command that gives nothing
+
+```takesie wrong
+takesie 1
+total(a, b): a + b
+say total(1, 2) + 1
+```
+
+```text
+Line 3: I can’t add nothing and a number.
+
+  3 | say total(1, 2) + 1
+          ^^^^^^^^^^^^^^^
+
+One of them is nothing. If it comes from a command, that command needs a give.
+```
+
+A block hands back an answer only with `give`: `give a + b`. The short form does it for you: `total(a, b) = a + b`.
+
+## A command that never stops
+
+```takesie wrong
+takesie 1
+count(n) = count(n + 1)
+say count(1)
+```
+
+```text
+Line 2: “count” keeps calling itself without stopping.
+
+  2 | count(n) = count(n + 1)
+                 ^^^^^^^^^^^^
+
+Give it a way out, like an if that gives an answer without calling itself again.
+(while running count, started on line 2)
+(while running count, started on line 2)
+(while running count, started on line 2)
+(while running count, started on line 2)
+(while running count, started on line 2)
+```
+
+A command that calls itself needs a case where it doesn't.
+
+## Changing a value while drawing
+
+```takesie wrong
+takesie 1
+visits = 0
+screen "Home":
+  visits + 1
+  text visits
+```
+
+```text
+Line 4: A screen can’t change “visits” while it’s being drawn.
+
+  4 |   visits + 1
+        ^^^^^^^^^^
+
+Put the change in a button, a when or an every.
+```
+
+A screen only shows. Put changes in a `button`, `when`, `every` or command. To count visits, change the value above the screen.
+
+## `say` on a screen
+
+```takesie wrong
+takesie 1
+screen "Home":
+  say "Hello"
+```
+
+```text
+Line 3: say can’t be used while a screen is being drawn.
+
+  3 |   say "Hello"
+        ^^^^^^^^^^^
+
+To put words on the screen write: text "hello"
+```
+
+On a screen, words go in `text`, `small`, `heading` or `title`.
+
+## A piece outside a screen
+
+```takesie wrong
+takesie 1
+text "Hello"
+```
+
+```text
+Line 2: “text” belongs on a screen, and nothing is being drawn here.
+
+  2 | text "Hello"
+      ^^^^^^^^^^^^
+
+Put it inside a screen or a part. To change what shows after a tap, change a value and use if on the screen.
+```
+
+Pieces go inside a `screen` or a `part`.
+
+## A button with nothing to do
+
+```takesie wrong
+takesie 1
+screen "Home":
+  button "Save"
+```
+
+```text
+Line 3: I expected a colon here.
+
+  3 |   button "Save"
+               ^^^^^^
+
+A button needs something to do, like: button "Save": save()
+```
+
+A button needs a colon and something after it.
+
+## A field without a value
+
+```takesie wrong
+takesie 1
+screen "Home":
+  field "Name", "Juno"
+```
+
+```text
+Line 3: This has to be the name of a value that can change.
+
+  3 |   field "Name", "Juno"
+                      ^^^^^^
+
+Make one first, like: name = ""
+```
+
+`field`, `toggle`, `slider` and `choice` are linked to a value with a name. Make it above the screen: `name = "Juno"`.
+
+## An option it doesn't have
+
+```takesie wrong
+takesie 1
+screen "Home":
+  text "Hi" colour "red"
+```
+
+```text
+Line 3: text has no option called colour.
+
+  3 |   text "Hi" colour "red"
+                  ^^^^^^
+
+Did you mean color?
+```
+
+The options for each piece are in screens and parts.
+
+## A screen that isn't there
+
+```takesie wrong
+takesie 1
+screen "Home":
+  button "Next": go "Song"
+screen "Songs":
+  text "Songs"
+```
+
+```text
+Line 3: There’s no screen called “Song”.
+
+  3 |   button "Next": go "Song"
+                          ^^^^^^
+
+Did you mean "Songs"?
+```
+
+The name after `go` has to match the screen's name.
+
+## A part that's missing an input
+
+```takesie wrong
+takesie 1
+part SongRow(name, plays):
+  text "$name, $plays"
+screen "Home":
+  SongRow "Ferry"
+```
+
+```text
+Line 5: SongRow needs plays.
+
+  5 |   SongRow "Ferry"
+        ^^^^^^^^^^^^^^^
+
+Its inputs are: name, plays.
+```
+
+Give every input that has no `=`.
+
+## Handle a mistake yourself
+
+`try` runs a block, and `oops` says what to do if it fails. The name after `oops` holds the message.
+
+```takesie
+takesie 1
+try:
+  say number("abc")
+oops why:
+  say "That didn't work: $why"
+```
+
+It shows:
+
+```text
+That didn't work: “abc” isn’t a number.
+```
+
+`fail` makes a mistake of your own:
+
+```takesie
+takesie 1
+book(guests):
+  if guests > 8: fail "We only seat 8"
+  give "Booked for $guests"
+
+try: say book(12)
+oops why: say why
+```
+
+It shows:
+
+```text
+We only seat 8
+```
+
+## It runs, but it does the wrong thing
+
+There's no message, because every line is allowed. Things to try:
+
+- **Look at the past.** `say history(score)` lists every value `score` has had, in order. The first wrong one tells you which change to look at.
+- **Say things along the way.** Put `say` in a command to see what it's working with.
+- **Check the order of an `else if`.** Only the first one that's true runs.
+- **Check the brackets.** `2 + 3 * 4` is 14, and `(2 + 3) * 4` is 20.
+- **Use undo.** Tap until it goes wrong, then undo one tap at a time.
+
+============================================================
+FILE: docs/what-is-takesie.md
+============================================================
+
+# What is Takesie?
+
+Takesie is a coding language. You write instructions in a text file, and they turn into an app or a site that people can use. HTML, Python and JavaScript are coding languages too, and Takesie has the same things that make them languages: its own words, its own grammar, and its own rules for what a program means.
+
+## What you can make
+
+Small apps and one-page sites that run in a web browser, on a phone or a computer. For example a to-do list, a tip calculator, a quiz, a stopwatch, a booking page that adds up the price, or an artist page with songs and shows. There are whole programs to read and change.
+
+It can also do sums and print lines of text without any screen, like a small Python script.
+
+## What a program looks like
+
+```takesie
+takesie 1
+// A tip calculator. Lines that start with two slashes are notes for people.
+bill = 80
+tip = 15
+live total = bill + bill * tip / 100
+
+screen "Tip":
+  title "What do we owe?"
+  field "Bill", bill
+  slider "Tip %", tip, 0 to 30
+  text money(total) size 48 bold
+  button "Undo" quiet: undo
+```
+
+Read it from the top:
+
+1. `takesie 1` says what language this is and which version. Every program starts with it.
+2. `bill = 80` makes a value and gives it a name.
+3. `live total` is worked out from the others, and stays right when they change.
+4. `screen` starts a screen, and the lines pushed in under it are what's on it.
+5. `field` and `slider` are linked to values. Move the slider and `tip` changes, so `total` does too.
+
+## What makes it a language
+
+Takesie isn't a website builder with a text box, and it isn't a set of shortcuts for another language. It has:
+
+- **Values:** numbers, text, yes or no, lists, groups and nothing.
+- **Choices and loops:** `if` and `else`, `for`, `while`, `repeat`.
+- **Commands of your own,** which other languages call functions. They take inputs, give answers and can call themselves.
+- **Parts of your own,** which React calls components.
+- **Handling for mistakes:** `try` and `oops`.
+- **A written grammar** and rules for all of it.
+
+So you can write any calculation in it, not only pages. This one has no screen:
+
+```takesie
+takesie 1
+fib(n) = n if n < 2 else fib(n - 1) + fib(n - 2)
+
+isPrime(n):
+  if n < 2: give no
+  for i in 2 to floor(sqrt(n)):
+    if n mod i is 0: give no
+  give yes
+
+say (1 to 10) making fib(it)
+say (1 to 30) where isPrime(it)
+```
+
+It shows:
+
+```text
+[1, 1, 2, 3, 5, 8, 13, 21, 34, 55]
+[2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
+```
+
+Every language is built with another one. The usual Python is written in C, and Takesie is written in JavaScript. Your Takesie code is read and run by Takesie itself, and browsers show the result as a web page.
+
+## What's different about it
+
+**Everything remembers.** Every value keeps its past. `undo` takes back a whole tap, `score 1 ago` looks back, and `history(score)` lists everything it has been. In most languages you'd build that yourself.
+
+```takesie
+takesie 1
+score = 10
+score + 5
+score * 2
+say score, score 1 ago, history(score)
+undo score
+say score
+```
+
+It shows:
+
+```text
+30 15 [10, 15, 30]
+15
+```
+
+**A line that starts with a name changes it.** `score + 5` is all you write. There's no `score = score + 5` or `score += 5`.
+
+**The page and the program are one thing.** There's no separate file for the layout, the look and the behavior.
+
+**It reads like words.** `is` compares, `yes` and `no` are yes and no, and counting starts at 1.
+
+**It stops you early.** Names are checked before anything runs, and a mistake comes with its line and a fix.
+
+## Next to other languages
+
+| | Made for | Runs in |
+|---|---|---|
+| **HTML** | what's on a web page | browsers |
+| **CSS** | how a page looks | browsers |
+| **JavaScript** | what a page does, and servers | browsers, servers |
+| **Python** | data, AI, servers, scripts | computers, servers |
+| **Takesie** | small apps and sites | browsers |
+
+**HTML** is a markup language. It describes headings, words, pictures and forms, and it's what every web page is made of in the end. It has no sums, choices or loops, which is why pages also use CSS and JavaScript. Takesie describes what's on the page and what it does together.
+
+**Python** is a general language that's easy to read, with a huge set of libraries. Takesie borrows its indenting. Python programs usually run on your computer or a server, so to make a web page with it you'd normally add a framework such as Flask or Django.
+
+**JavaScript** is the main language browsers run, and it can do anything a page can do. **React** isn't a language of its own. It's a library for JavaScript, where you build screens from components. Takesie's `part` does the same job, and its screens update by themselves in a similar way.
+
+## The same app in each one
+
+A number of guests, and a way to add one.
+
+**Takesie**
+
+```takesie
+takesie 1
+guests = 2
+
+screen "Table":
+  text "$guests guests"
+  button "One more": guests + 1
+```
+
+**HTML and JavaScript**
+
+```html
+<p id="guests">2 guests</p>
+<button id="more">One more</button>
+
+<script>
+  let guests = 2
+  document.getElementById("more").onclick = () => {
+    guests += 1
+    document.getElementById("guests").textContent = guests + " guests"
+  }
+</script>
+```
+
+**React**
+
+```jsx
+import { useState } from "react"
+
+export default function Table() {
+  const [guests, setGuests] = useState(2)
+  return (
+    <>
+      <p>{guests} guests</p>
+      <button onClick={() => setGuests(guests + 1)}>One more</button>
+    </>
+  )
+}
+```
+
+**Python, in a terminal**
+
+```python
+guests = 2
+while input("One more? (yes/no) ") == "yes":
+    guests += 1
+    print(guests, "guests")
+```
+
+To undo the last tap, the Takesie version needs one more line: `button "Undo": undo`. The others need code that stores the earlier values first.
+
+## When to pick something else
+
+Takesie is at version 0.1, and it's early. Pick another language when you need:
+
+- people to sign in, or data shared between visitors
+- to send forms, or load data from the internet
+- a site with many pages that each have their own address. This is being built for Takesie now
+- to work with files, or train AI
+- a phone app from an app store
+- something that has to be dependable today
+
+The roadmap says what's planned. To start, take the first steps, or the quick guide if you already code. You can also give your AI the language on one page.
+
+============================================================
+FILE: docs/first-steps.md
+============================================================
+
+# First steps: your first code
+
+This page is for someone who has never written code. You don't need to know any maths.
+
+## What code is
+
+Code is a list of instructions, written so a computer can follow them exactly. A **coding language** is the set of words and rules you write them in. Takesie is one. HTML, Python and JavaScript are others.
+
+A finished list of instructions is called a **program**. The computer reads it from the top, one line at a time.
+
+You write and run Takesie on its website, on a phone or a computer, with nothing to install. It isn't open yet. Until then you can read along, because every program here shows what comes out of it.
+
+## 1. Make the computer say something
+
+```takesie
+takesie 1
+say "Hello"
+say "My name is Juno"
+```
+
+It shows:
+
+```text
+Hello
+My name is Juno
+```
+
+The first line, `takesie 1`, tells the computer which language this is. Every program starts with it.
+
+`say` means "show this". The words go in double quotes, so the computer knows where they start and stop. Words in quotes are called **text**.
+
+**Try this:** change `Juno` to your name, and add a third line that says something else.
+
+## 2. Give something a name
+
+```takesie
+takesie 1
+name = "Juno"
+age = 24
+say "$name is $age"
+say "In ten years: $(age + 10)"
+```
+
+It shows:
+
+```text
+Juno is 24
+In ten years: 34
+```
+
+`name = "Juno"` keeps the text under the name `name`. From then on you can use the name in place of the text. Other languages call this a **variable**.
+
+Inside quotes, a dollar sign puts a value into the words. Use `$name` for a value, and `$( )` to work something out first.
+
+Numbers don't need quotes. `24` is a number you can do sums with, and `"24"` is just two characters.
+
+**Try this:** make a value called `city`, and say a sentence that uses all three.
+
+## 3. Change it
+
+```takesie
+takesie 1
+coins = 10
+coins + 5
+coins * 2
+coins - 1
+say coins
+```
+
+It shows:
+
+```text
+29
+```
+
+A line that starts with a name and does a sum changes that name. So `coins + 5` makes `coins` 15, `coins * 2` makes it 30, and `coins - 1` makes it 29. The star means multiply, and `/` means divide.
+
+## 4. Take it back
+
+Takesie remembers everything a value has been. Most languages forget.
+
+```takesie
+takesie 1
+coins = 10
+coins + 5
+coins * 2
+say history(coins)
+undo coins
+say coins
+```
+
+It shows:
+
+```text
+[10, 15, 30]
+15
+```
+
+`history(coins)` shows the whole past, oldest first. `undo coins` goes back one step.
+
+## 5. Make a mistake on purpose
+
+Everyone who writes code makes mistakes all day. The skill is reading the message. This program spells `coins` wrong:
+
+```takesie wrong
+takesie 1
+coins = 10
+say cions
+```
+
+```text
+Line 3: I don’t know what “cions” is.
+
+  3 | say cions
+          ^^^^^
+
+Did you mean coins?
+```
+
+The message has the line, the exact spot, and a guess at the fix. Nothing is broken. Fix the word and run it again.
+
+## 6. Make a decision
+
+```takesie
+takesie 1
+age = 24
+if age >= 19:
+  say "Come in"
+  say "The bar is on the left"
+else:
+  say "Sorry, not tonight"
+```
+
+It shows:
+
+```text
+Come in
+The bar is on the left
+```
+
+`if` checks something. When it's true, the lines under it run. When it isn't, the lines under `else` run.
+
+Two things to notice:
+
+- The line ends with a **colon**. It means "here's what belongs to this".
+- The lines that belong to it are **pushed in by two spaces**. That's how the computer knows where the block stops.
+
+To check whether two things are the same, write `is`: `if name is "Juno":`. You can also use `<`, `>`, `<=` (at most), `>=` (at least) and `is not`.
+
+**Try this:** what does it say when `age` is 19? And 18?
+
+## 7. Do something many times
+
+A **list** holds several things in order. `for` goes through them one at a time.
+
+```takesie
+takesie 1
+songs = ["Slow Tide", "Paper Moon", "Northbound"]
+say "There are $(songs.length) songs"
+for song in songs:
+  say "Now playing $song"
+```
+
+It shows:
+
+```text
+There are 3 songs
+Now playing Slow Tide
+Now playing Paper Moon
+Now playing Northbound
+```
+
+The first time round, `song` is `"Slow Tide"`. The next time it's `"Paper Moon"`. You choose the name after `for`.
+
+`songs + "Low Light"` on a line of its own adds one more to the end.
+
+## 8. Make a screen
+
+So far everything came out as lines of text. A `screen` makes a page.
+
+```takesie
+takesie 1
+screen "Home":
+  title "Paper Moon"
+  text "A song by Juno Vale"
+  link "Listen", "https://example.com/listen"
+```
+
+`title`, `text` and `link` are pieces that go on a screen. There are about twenty, and they're all in screens and parts.
+
+## 9. Make it do something
+
+```takesie
+takesie 1
+likes = 0
+
+screen "Home":
+  title "Paper Moon"
+  text "$likes likes"
+  button "Like": likes + 1
+  button "Undo" quiet: undo
+  if likes >= 10: text "People love this one"
+```
+
+This is a real app. Here's how to read it:
+
+- `likes = 0` is a value, as before. It sits above the screen, at the left edge.
+- `button "Like":` makes a button. What's after the colon happens when someone taps it.
+- `likes + 1` changes the value. You don't tell the screen to update. It does that by itself.
+- `undo` on its own takes back the last tap.
+- `if` works on a screen too. The last line only shows once there are ten likes.
+
+**Try this:** add a second button that adds 5. Then add `look "dark"` on the line under `takesie 1`.
+
+## What next
+
+You now know values, sums, decisions, lists, screens and buttons. That's most of what programs are made of, in any language.
+
+- Build a set list planner: a useful app, one step at a time
+- Build an artist page: a page with songs, shows and links
+- Cheat sheet: everything on one page, to keep open
+- Glossary: what the words mean
+
+============================================================
+FILE: docs/guide.md
+============================================================
+
+# Guide
+
+A quick tour of the whole language. Every sample here runs. Never written code? Start with first steps.
+
+## The first line
+
+Every program starts with the same line. It says what the program is made with, and which version of the language, and nothing runs without it.
+
+```takesie
+takesie 1
+say "It works"
+```
+
+## Say something
+
+`say` writes a line. Text goes in double quotes, and a `$` puts a value inside it.
+
+```takesie
+takesie 1
+name = "Juno"
+say "Hi $name"
+say "Next year is $(2026 + 1)"
+```
+
+## Values
+
+`=` makes a value, or changes it if it already exists. Names can use letters and numbers, and capitals don't matter.
+
+```takesie
+takesie 1
+price = 25
+ready = yes
+songs = ["Slow Tide", "Paper Moon"]
+song = (name: "Slow Tide", length: 192)
+say price, ready, songs.1, song.name
+```
+
+## The first name on a line changes
+
+`score + 1` on a line of its own adds 1 to `score`. The same goes for the rest of the sum, for lists, and for picking out part of a list.
+
+```takesie
+takesie 1
+score = 10
+score + 1
+score * 2 - 4
+songs = ["Slow Tide"]
+songs + "Paper Moon"
+songs - "Slow Tide"
+say score, songs
+```
+
+## Everything remembers
+
+Every value keeps its past. Look back with `ago`, see it all with `history`, and go back with `undo`.
+
+```takesie
+takesie 1
+score = 1
+score + 4
+score * 10
+say score 1 ago
+say history(score)
+undo score
+say score
+```
+
+## Make a screen
+
+A colon starts a block, and the lines inside it are pushed in by two spaces. A button's block runs when it's tapped. The screen updates by itself.
+
+`undo` on its own takes back everything the last tap did. Then try the Rewind bar.
+
+```takesie
+takesie 1
+likes = 0
+
+screen "Home":
+  title "Paper Moon"
+  text "$likes likes"
+  button "Like": likes + 1
+  button "Undo" quiet: undo
+```
+
+## Choose and repeat
+
+`if` and `else` choose. `for` goes through a list, or counts. `is` compares.
+
+```takesie
+takesie 1
+songs = ["Slow Tide", "Paper Moon", "Northbound"]
+for song, i in songs:
+  if i is 1: say "$song opens the show"
+  else: say "then $song"
+for n in 1 to 3: say n
+say "long set" if songs.length > 5 else "short set"
+```
+
+## Live values
+
+A `live` value works itself out again whenever something it uses changes.
+
+```takesie
+takesie 1
+tickets = 2
+live total = tickets * 30
+
+screen "Tickets":
+  text "$tickets tickets, $(money(total))" size 28 bold
+  button "Add one": tickets + 1
+```
+
+## Ask people for things
+
+Fields, switches, sliders and choices are linked to a value. When someone changes one, the value changes too.
+
+```takesie
+takesie 1
+name = ""
+loud = no
+volume = 5
+seat = "Floor"
+
+screen "You":
+  field "Your name", name
+  toggle "Loud", loud
+  slider "Volume", volume, 0 to 11
+  choice "Seat", seat, ["Floor", "Balcony"]
+  text "$name, $seat, volume $volume" if name is not "" else "Who's there?"
+```
+
+## Your own commands
+
+A name with brackets and `=` works something out. With a colon it does something, and `give` hands back an answer.
+
+```takesie
+takesie 1
+double(n) = n * 2
+
+greet(name, hello = "Hi"):
+  if name is "": give "Who's there?"
+  give "$hello, $name"
+
+say double(21)
+say greet("Juno")
+say greet("Juno", "Hey")
+```
+
+## Your own parts
+
+A `part` is a piece of screen you can use again and again. Each use keeps its own values. An `@` input is linked to a value outside, so the part can change it.
+
+```takesie
+takesie 1
+part Counter(label):
+  count = 0
+  button "$label: $count": count + 1
+
+part Volume(@level):
+  row:
+    button "-": level - 1
+    text level bold align "center"
+    button "+": level + 1
+
+drums = 5
+
+screen "Studio":
+  Counter "Likes"
+  Counter "Shares"
+  Volume drums
+  text "Drums are at $drums"
+```
+
+## Lists of things
+
+Change an item inside a `for`, and the list itself changes. `where`, `making` and `sorted by` make new lists, and `it` is each item.
+
+```takesie
+takesie 1
+songs = [
+  (name: "Slow Tide", plays: 120),
+  (name: "Paper Moon", plays: 860),
+]
+for song in songs: song.plays + 10
+say songs where it.plays > 500 making it.name
+say songs sorted by it.plays down making it.name
+```
+
+## Save between visits
+
+`keep` remembers a value on the visitor's own device, so it's still there next time.
+
+```takesie
+takesie 1
+keep visits = 0
+visits + 1
+say "You've been here $visits times"
+```
+
+## React to changes
+
+`when` runs a block each time something becomes true, or each time a value `changes`. `every` runs a block again and again.
+
+```takesie
+takesie 1
+time = 5
+when time is 0: say "Go!"
+when time changes: say time
+repeat 5: time - 1
+```
+
+## More than one screen
+
+`go` moves to another screen, and `go back` returns. The first screen in the program shows first.
+
+```takesie
+takesie 1
+screen "Home":
+  title "Home"
+  button "About us": go "About"
+
+screen "About":
+  TopBar "About"
+  text "We make songs by the lake."
+```
+
+## When things go wrong
+
+`try` runs a block, and `oops` says what to do if it fails. `fail` makes a problem of your own.
+
+```takesie
+takesie 1
+half(n):
+  if n mod 2 is 1: fail "$n is odd"
+  give n / 2
+
+try:
+  say half(10)
+  say half(7)
+oops why:
+  say "Couldn't do it: $why"
+```
+
+## Pick a look
+
+`look` changes the whole app: `"clean"`, `"dark"` or `"bright"`, with your own colors on top.
+
+```takesie
+takesie 1
+look "dark" accent "hotpink" corners 24
+
+screen "Home":
+  title "After hours"
+  card:
+    text "Doors at nine."
+    button "Get in": say "in"
+```
+
+============================================================
+FILE: docs/build-an-app.md
+============================================================
+
+# Build an app: a set list planner
+
+You're playing a 30-minute set, and you want to know whether your songs fit. This page builds an app for that in seven steps. Each step is a whole program that runs, so you can stop anywhere.
+
+New to code? Do first steps before this.
+
+## 1. A list on a screen
+
+Each song has a name and a length, so a song is a **group**: values with names, in round brackets. All the songs together are a **list**, in square brackets.
+
+```takesie
+takesie 1
+songs = [
+  (name: "Slow Tide", minutes: 4),
+  (name: "Paper Moon", minutes: 3),
+]
+
+screen "Set list":
+  title "Set list"
+  for song in songs:
+    text "$(song.name), $(song.minutes) min"
+```
+
+`song.name` looks inside the group. A `for` on a screen draws its block once for each item.
+
+## 2. Add up the time
+
+```takesie
+takesie 1
+songs = [
+  (name: "Slow Tide", minutes: 4),
+  (name: "Paper Moon", minutes: 3),
+]
+live total = sum(songs making it.minutes)
+
+screen "Set list":
+  title "Set list"
+  text "$total minutes" size 32 bold
+  for song in songs:
+    text "$(song.name), $(song.minutes) min"
+```
+
+`songs making it.minutes` turns the list of songs into a list of numbers, `[4, 3]`, and `sum` adds them up. `it` stands for each item.
+
+`live` means `total` is worked out again whenever the songs change. You never have to remember to update it.
+
+## 3. Add a song
+
+```takesie
+takesie 1
+songs = [
+  (name: "Slow Tide", minutes: 4),
+  (name: "Paper Moon", minutes: 3),
+]
+live total = sum(songs making it.minutes)
+newName = ""
+newMinutes = 3
+
+addSong():
+  if trim(newName) is "": give
+  songs + (name: trim(newName), minutes: newMinutes)
+  newName = ""
+
+screen "Set list":
+  title "Set list"
+  text "$total minutes" size 32 bold
+  for song in songs:
+    text "$(song.name), $(song.minutes) min"
+  card:
+    field "Song", newName hint "What's it called?"
+    Stepper "Minutes", newMinutes least 1 most 15
+    button "Add": addSong()
+```
+
+Three new things:
+
+- `field` is a box to type in. It's linked to `newName`, so whatever people type is in that value.
+- `Stepper` is a ready-made part with a minus and a plus.
+- `addSong():` makes a command of your own. `give` leaves it early, so an empty name adds nothing. `trim` takes off spaces at the ends.
+
+## 4. Remove, and take it back
+
+Inside a `for`, the name stands for the real item in the list, so `remove song` takes it out.
+
+```takesie
+takesie 1
+songs = [
+  (name: "Slow Tide", minutes: 4),
+  (name: "Paper Moon", minutes: 3),
+]
+live total = sum(songs making it.minutes)
+
+screen "Set list":
+  title "Set list"
+  text "$total minutes" size 32 bold
+  for song in songs:
+    row:
+      text "$(song.name), $(song.minutes) min"
+      button "Remove" quiet: remove song
+  if songs.length is 0: Empty "No songs yet."
+  button "Undo" quiet: undo
+```
+
+`row` puts pieces side by side. Undo brings back a song you removed by accident, and you didn't have to write any code for that.
+
+This step leaves the adding part out, to keep it short. It comes back in step 7.
+
+## 5. Say whether it fits
+
+```takesie
+takesie 1
+songs = [
+  (name: "Slow Tide", minutes: 4),
+  (name: "Paper Moon", minutes: 3),
+]
+slot = 30
+live total = sum(songs making it.minutes)
+live left = slot - total
+
+screen "Set list":
+  title "Set list"
+  slider "My slot, in minutes", slot, 5 to 90 step 5
+  meter total, slot
+  if left >= 0: text "$left minutes left" size 24 bold
+  else: text "$(0 - left) minutes too long" size 24 bold color "crimson"
+  for song in songs:
+    text "$(song.name), $(song.minutes) min"
+```
+
+`meter` draws a bar that's `total` out of `slot` full. Move the slider and the bar, the words and the color all follow, because `left` is live.
+
+## 6. Change the order
+
+To move a song up, swap it with the one above. `for song, i in songs` also gives the position, counting from 1.
+
+```takesie
+takesie 1
+songs = [
+  (name: "Slow Tide", minutes: 4),
+  (name: "Paper Moon", minutes: 3),
+  (name: "Northbound", minutes: 5),
+]
+
+moveUp(i):
+  above = songs.(i - 1)
+  songs.(i - 1) = songs.(i)
+  songs.(i) = above
+
+screen "Set list":
+  title "Set list"
+  for song, i in songs:
+    row:
+      text "$i. $(song.name)"
+      if i > 1: button "Up" quiet: moveUp(i)
+  button "Undo" quiet: undo
+```
+
+`songs.(i)` means the item at position `i`. The first song has no Up button, because of the `if`.
+
+## 7. Save it and dress it up
+
+Everything together. `keep` saves the songs on the visitor's own device, so they're there next time, and `look` changes the style.
+
+```takesie
+takesie 1
+// A set list planner. Add songs, put them in order, and see if they fit your slot.
+look "dark"
+
+keep songs = [
+  (name: "Slow Tide", minutes: 4),
+  (name: "Paper Moon", minutes: 3),
+]
+keep slot = 30
+newName = ""
+newMinutes = 3
+live total = sum(songs making it.minutes)
+live left = slot - total
+
+addSong():
+  if trim(newName) is "": give
+  songs + (name: trim(newName), minutes: newMinutes)
+  newName = ""
+
+moveUp(i):
+  above = songs.(i - 1)
+  songs.(i - 1) = songs.(i)
+  songs.(i) = above
+
+screen "Set list":
+  title "Set list"
+  meter total, slot
+  if left >= 0: text "$left minutes left" size 24 bold
+  else: text "$(0 - left) minutes too long" size 24 bold color "salmon"
+  for song, i in songs:
+    row:
+      text "$i. $(song.name)" bold
+      small "$(song.minutes) min"
+      if i > 1: button "Up" quiet: moveUp(i)
+      button "×" quiet: remove song
+  if songs.length is 0: Empty "No songs yet."
+  card:
+    field "Song", newName hint "What's it called?"
+    Stepper "Minutes", newMinutes least 1 most 15
+    button "Add": addSong()
+  slider "My slot, in minutes", slot, 5 to 90 step 5
+  button "Undo" quiet: undo
+```
+
+That's a finished app in under fifty lines. This one is in the examples too, as setlist.takesie.
+
+**Make it yours**
+
+- Add a `key` to each song, such as `"Am"`, and show it in the row.
+- Use `look "bright"`, or pick a color with `look "dark" accent "hotpink"`.
+- Add a second screen for playing live, with just the names in big text. The cookbook shows how screens link up.
+
+============================================================
+FILE: docs/build-an-artist-page.md
+============================================================
+
+# Build an artist page
+
+A page for an artist: a name, songs, shows, a countdown and links. It uses ready-made parts, so most of the work is filling in your own words. The artist here, Juno Vale, is made up.
+
+## 1. The name
+
+```takesie
+takesie 1
+look "dark"
+
+screen "Artist":
+  Hero "Juno Vale" line "Late-night pop by the lake."
+```
+
+`Hero` is a ready-made part that shows a big name. `line` is an option. Another one is `photo`, which takes the address of a picture: `photo "https://example.com/juno.jpg"`.
+
+## 2. Songs
+
+Put the songs in a list, and let `for` draw a line for each. When a new song comes out, you add one line at the top and nothing else changes.
+
+```takesie
+takesie 1
+songs = [
+  (name: "Slow Tide", length: "3:12", link: "https://example.com/slow-tide"),
+  (name: "Paper Moon", length: "2:48", link: "https://example.com/paper-moon"),
+]
+
+screen "Artist":
+  Hero "Juno Vale"
+  for song, i in songs:
+    Track i, song.name length song.length link song.link
+```
+
+`Track` takes a number and a title. The `length` and `link` options can be left out.
+
+## 3. Shows
+
+```takesie
+takesie 1
+shows = [
+  (date: "Mar 6", place: "Harbour Hall", city: "Halifax", tickets: "https://example.com/halifax"),
+  (date: "Mar 13", place: "The Garrison", city: "Toronto", tickets: ""),
+]
+
+screen "Artist":
+  heading "Shows"
+  for show in shows:
+    TourDate show.date, show.place city show.city tickets show.tickets
+  if shows.length is 0: Empty "No shows right now."
+```
+
+When `tickets` is empty, `TourDate` shows "Soon" in place of the button.
+
+## 4. Tabs
+
+A phone screen is small, so show one thing at a time. `tab` holds the name of the open tab, and `Tabs` changes it.
+
+```takesie
+takesie 1
+tab = "Music"
+
+screen "Artist":
+  Hero "Juno Vale"
+  Tabs tab, ["Music", "Shows", "About"]
+  if tab is "Music":
+    Track 1, "Slow Tide" length "3:12"
+  else if tab is "Shows":
+    TourDate "Mar 6", "Harbour Hall" city "Halifax"
+  else:
+    text "Juno Vale writes late-night pop by the lake."
+```
+
+## 5. A video, a countdown and a quote
+
+```takesie
+takesie 1
+screen "Artist":
+  video "https://www.youtube.com/watch?v=aaaaaaaaaaa" about "Slow Tide, the video"
+  Countdown "Northbound", "2030-06-14"
+  Quote "The best thing I heard all winter." from "A friend"
+```
+
+- `video` takes a YouTube or Vimeo link, or a video file. The one above is a stand-in, so swap in your own.
+- `Countdown` takes a date as year, month and day. It counts the days, then says the song is out.
+- Only use quotes that somebody really said.
+
+## 6. Your colors
+
+`look` picks the style, and options change it.
+
+```takesie
+takesie 1
+look "dark" accent "#ff5c8a" font "serif" corners 0
+
+screen "Artist":
+  Hero "Juno Vale"
+  link "Listen", "https://example.com/listen"
+```
+
+| Option | Changes |
+|---|---|
+| `accent` | buttons and highlights |
+| `paper` | the background |
+| `ink` | the words |
+| `font` | `"plain"`, `"rounded"`, `"serif"` or `"mono"` |
+| `corners` | how round things are, from 0 |
+
+Colors are names such as `"coral"`, or codes such as `"#ff5c8a"`.
+
+## The whole page
+
+```takesie
+takesie 1
+// An artist page. Change the names, dates and links to yours.
+look "dark" accent "#ff5c8a"
+
+songs = [
+  (name: "Slow Tide", length: "3:12", link: "https://example.com/slow-tide"),
+  (name: "Paper Moon", length: "2:48", link: "https://example.com/paper-moon"),
+]
+shows = [
+  (date: "Mar 6", place: "Harbour Hall", city: "Halifax", tickets: "https://example.com/halifax"),
+  (date: "Mar 13", place: "The Garrison", city: "Toronto", tickets: ""),
+]
+tab = "Music"
+
+screen "Artist":
+  Hero "Juno Vale" line "Late-night pop by the lake."
+  link "Listen to Slow Tide", "https://example.com/slow-tide"
+  Tabs tab, ["Music", "Shows", "About"]
+  if tab is "Music":
+    for song, i in songs:
+      Track i, song.name length song.length link song.link
+    Countdown "Northbound", "2030-06-14"
+  else if tab is "Shows":
+    for show in shows:
+      TourDate show.date, show.place city show.city tickets show.tickets
+    if shows.length is 0: Empty "No shows right now."
+  else:
+    text "Juno Vale writes late-night pop by the lake."
+    link "Email", "mailto:hello@example.com" quiet
+  line
+  Follow ("Instagram": "https://instagram.com/example", "YouTube": "https://youtube.com/@example")
+```
+
+## Pictures, sound and links
+
+- **Pictures, sound and video** need a full address that starts with `https://`. Takesie doesn't hold files yet, so the picture has to be online already.
+- **Always say what a picture shows**, with `about`: `image "https://example.com/cover.jpg" about "The Slow Tide cover"`. Screen readers read it out, and it shows if the picture doesn't load.
+- **Links** can go to a web page, an email address with `mailto:` or a phone number with `tel:`.
+
+**Capitals in a group:** names in a group come out in small letters, unless they're in quotes. That's why the last line says `"Instagram":` and not `Instagram:`.
+
+**What it can't do yet:** a mailing list form, or a separate address for each song. The roadmap has both. Until then, link to the sign-up page you already use.
+
+============================================================
+FILE: docs/cookbook.md
+============================================================
+
+# Cookbook
+
+Short answers to "how do I...?". Every program here is whole and runs as it is, so you can start from one and change it.
+
+## Count something
+
+```takesie
+takesie 1
+count = 0
+
+screen "Counter":
+  text count size 80 bold align "center"
+  row align "center":
+    button "-" quiet: if count > 0: count - 1
+    button "+": count + 1
+```
+
+The `if` stops it going below 0.
+
+## Work out a percentage or a price
+
+```takesie
+takesie 1
+price = 80
+say "Tax: $(money(price * 13%))"
+say "With tax: $(money(price + price * 13%))"
+say "Half off: $(money(price * 50%))"
+say money(price, "€")
+```
+
+It shows:
+
+```text
+Tax: $10.40
+With tax: $90.40
+Half off: $40.00
+€80.00
+```
+
+`13%` is the same as `0.13`. `money` adds the sign, the commas and two decimals.
+
+## Show time as minutes and seconds
+
+```takesie
+takesie 1
+clock(s) = "$(floor(s / 60)):$(twoDigits(s mod 60))"
+twoDigits(n) = "0$n" if n < 10 else "$n"
+
+say clock(65), clock(192), clock(600)
+```
+
+It shows:
+
+```text
+1:05 3:12 10:00
+```
+
+`mod` is what's left after dividing, so `65 mod 60` is 5.
+
+## Check what someone typed
+
+```takesie
+takesie 1
+email = ""
+sent = no
+
+screen "Join":
+  field "Email", email hint "you@example.com"
+  if email is not "" and not (email has "@"):
+    small "That doesn't look like an email yet." color "crimson"
+  button "Next": if email has "@": sent = yes
+  if sent: text "Thanks, $email"
+```
+
+Fields can't send anything anywhere yet. They're for things that happen in the app.
+
+## Turn text into a number
+
+```takesie
+takesie 1
+say number("12") + 1
+say number("$1,200.50")
+say number("twelve", 0)
+```
+
+It shows:
+
+```text
+13
+1200.5
+0
+```
+
+The second input is what to use when the text isn't a number. Without it, that's a mistake.
+
+You rarely need this for a `field`. When the value it's linked to starts as a number, it stays one.
+
+## Join a list into a sentence
+
+```takesie
+takesie 1
+names = ["Juno", "Kit", "Sol"]
+say join(names, ", ")
+
+sentence(list):
+  if list.length is 0: give "nobody"
+  if list.length is 1: give list.1
+  give "$(join(slice(list, 1, list.length - 1), ", ")) and $(list.last)"
+
+say sentence(names)
+say sentence(["Juno"])
+```
+
+It shows:
+
+```text
+Juno, Kit, Sol
+Juno, Kit and Sol
+Juno
+```
+
+## Find something in a list
+
+```takesie
+takesie 1
+songs = [(name: "Slow Tide", plays: 120), (name: "Paper Moon", plays: 860)]
+
+find(name):
+  for song in songs:
+    if song.name is name: give song
+  give nothing
+
+found = find("Paper Moon")
+if found is nothing: say "Not there"
+else: say "$(found.name) has $(found.plays) plays"
+
+say songs has (name: "Slow Tide", plays: 120)
+say position(["a", "b", "c"], "b")
+```
+
+It shows:
+
+```text
+Paper Moon has 860 plays
+yes
+2
+```
+
+`give` leaves the command as soon as there's an answer. `position` gives `nothing` when the item isn't there.
+
+## Filter with a search box
+
+```takesie
+takesie 1
+songs = ["Slow Tide", "Paper Moon", "Northbound", "Low Light"]
+search = ""
+live found = songs where it has search
+
+screen "Songs":
+  field "Search", search hint "Type part of a name"
+  for song in found: text song
+  if found.length is 0: Empty "Nothing matches."
+```
+
+`has` doesn't mind capitals, and an empty search matches everything.
+
+## Sort a list
+
+```takesie
+takesie 1
+songs = [(name: "Slow Tide", plays: 120), (name: "Ferry", plays: 860), (name: "Low Light", plays: 40)]
+say songs sorted by it.name making it.name
+say songs sorted by it.plays down making it.name
+say [3, 1, 2] sorted
+```
+
+It shows:
+
+```text
+["Ferry", "Low Light", "Slow Tide"]
+["Ferry", "Slow Tide", "Low Light"]
+[1, 2, 3]
+```
+
+These make a new list and leave `songs` as it was. To sort the list itself, put it on a line of its own: `songs sorted by it.name`.
+
+## Edit an item
+
+Link a field straight to the place inside the list.
+
+```takesie
+takesie 1
+notes = [(title: "Mix", done: no), (title: "Master", done: no)]
+open = 0
+
+screen "Notes":
+  for note, i in notes:
+    if open is i:
+      row:
+        field "Title", note.title
+        button "Done": open = 0
+    else:
+      row:
+        toggle note.title, note.done
+        button "Edit" quiet: open = i
+```
+
+## Remove an item, and ask first
+
+```takesie
+takesie 1
+songs = ["Slow Tide", "Paper Moon"]
+
+screen "Songs":
+  for song in songs:
+    row:
+      text song
+      Confirm "remove" question "Remove $song?": remove song
+  button "Undo" quiet: undo
+```
+
+`Confirm` is a ready-made part. With undo beside it, you may not need to ask at all.
+
+## Give each item its own number
+
+A counter of your own is the simplest way to give items an id. Save it with `keep` if the items are saved too.
+
+```takesie
+takesie 1
+keep made = 0
+keep tasks = []
+
+addTask(name):
+  made + 1
+  tasks + (id: made, name: name)
+
+addTask("Mix")
+addTask("Master")
+say tasks
+```
+
+It shows:
+
+```text
+[(id: 1, name: "Mix"), (id: 2, name: "Master")]
+```
+
+## Count how often each thing appears
+
+```takesie
+takesie 1
+votes = ["Bar", "Patio", "Bar", "Window", "Bar"]
+counts = (:)
+for vote in votes: counts.(vote) = get(counts, vote, 0) + 1
+for count, name in counts: say "$name: $count"
+```
+
+It shows:
+
+```text
+Bar: 3
+Patio: 1
+Window: 1
+```
+
+`counts.(vote)` uses the value of `vote` as the name. `get` gives 0 when that name isn't there yet.
+
+## Show something only sometimes
+
+```takesie
+takesie 1
+open = no
+
+screen "Home":
+  button "Hide the address" if open else "Show the address": open = not open
+  if open: text "12 Harbour Street"
+```
+
+`open = not open` turns no into yes and yes into no.
+
+## Go to another screen
+
+```takesie
+takesie 1
+screen "Home":
+  title "Home"
+  button "Play live": go "Live"
+
+screen "Live":
+  TopBar "Live"
+  text "Slow Tide" size 60 bold
+```
+
+The first screen in the program shows first. `TopBar` has a Back button. You can also write `button "Back": go back`.
+
+## Show one item on its own screen
+
+Keep the number of the open item, and let a `live` value fetch it.
+
+```takesie
+takesie 1
+songs = [
+  (name: "Slow Tide", words: "Out past the harbour"),
+  (name: "Paper Moon", words: "Fold me a light"),
+]
+open = 1
+live song = songs.(open)
+
+screen "Songs":
+  title "Songs"
+  for s, i in songs:
+    button s.name quiet:
+      open = i
+      go "Song"
+
+screen "Song":
+  TopBar song.name
+  text song.words size 24
+```
+
+## Make tabs
+
+```takesie
+takesie 1
+tab = "Music"
+
+screen "Home":
+  Tabs tab, ["Music", "Shows"]
+  if tab is "Music": text "Three songs"
+  else: text "Two shows"
+```
+
+## Put things side by side
+
+```takesie
+takesie 1
+screen "Home":
+  row:
+    text "Left"
+    text "Right" align "right"
+  card:
+    heading "In a box"
+    row gap 24:
+      Stat 128, "likes"
+      Stat 12, "shares"
+```
+
+## Make a grid of pictures
+
+```takesie
+takesie 1
+covers = ["Slow Tide", "Paper Moon", "Northbound", "Low Light"]
+
+screen "Covers":
+  grid across 2 gap 12:
+    for name in covers: image "" about name
+```
+
+With no address, a picture shows as a colored square with its words. Put an `https://` address in the quotes to show a real one.
+
+## Use the same piece twice
+
+Make it a part. Each use keeps its own values.
+
+```takesie
+takesie 1
+part Counter(label):
+  count = 0
+  button "$label: $count": count + 1
+
+screen "Home":
+  Counter "Likes"
+  Counter "Shares"
+```
+
+There's more in make your own parts.
+
+## Add undo
+
+```takesie
+takesie 1
+words = ""
+color = "coral"
+
+screen "Poster":
+  text "Your words here" if words is "" else words size 48 bold color color
+  field "Words", words
+  choice "Color", color, ["coral", "teal", "gold"]
+  button "Undo" quiet: undo
+```
+
+One line, whatever the app does. Each tap of Undo takes back one tap, one change of a slider or switch, or everything typed into one field in one go.
+
+## Go back to the start
+
+```takesie
+takesie 1
+score = 0
+
+screen "Game":
+  text score size 60 bold
+  button "+1": score + 1
+  button "Start again" quiet: rewind score
+```
+
+`rewind score` goes back to the value it had first. It works on one value at a time.
+
+## Show what changed
+
+```takesie
+takesie 1
+price = 20
+when price changes:
+  if price > price 1 ago: say "Up from $(price 1 ago) to $price"
+  else: say "Down from $(price 1 ago) to $price"
+price = 25
+price = 18
+```
+
+It shows:
+
+```text
+Up from 20 to 25
+Down from 25 to 18
+```
+
+## Remember things between visits
+
+```takesie
+takesie 1
+keep name = ""
+
+screen "Hi":
+  if name is "": text "Nice to meet you."
+  else: text "Welcome back, $name."
+  field "Your name", name
+```
+
+`keep` saves on the visitor's own device. Nobody else can see it, and it isn't shared between their devices. Don't keep passwords.
+
+## Make a countdown timer
+
+```takesie
+takesie 1
+left = 60
+running = no
+
+every 1: if running and left > 0: left - 1
+when left is 0: running = no
+
+screen "Timer":
+  text left size 96 bold align "center"
+  row align "center":
+    button "Pause" if running else "Start": running = not running
+    button "Reset" quiet:
+      running = no
+      left = 60
+  if left is 0: text "Time's up" align "center"
+```
+
+`every 1` runs its block each second. `when` runs its block at the moment something becomes true.
+
+## Count the days to a date
+
+```takesie
+takesie 1
+live days = daysUntil("2030-06-14")
+
+screen "Soon":
+  Stat days, "days to go"
+  Countdown "Northbound", "2030-06-14"
+```
+
+Write dates as year, month and day. A date that has passed gives a number below 0.
+
+## Say good morning
+
+```takesie
+takesie 1
+hour = date().hour
+say "Good morning" if hour < 12 else "Good afternoon" if hour < 18 else "Good evening"
+```
+
+`date()` also has `year`, `month`, `day`, `weekday`, `minute`, `second` and `text`.
+
+## Roll dice or pick at random
+
+```takesie
+takesie 1
+songs = ["Slow Tide", "Paper Moon", "Northbound"]
+roll = 1
+song = ""
+
+screen "Chance":
+  text roll size 80 bold
+  button "Roll": roll = random(1, 6)
+  if song is not "": text "Play $song"
+  button "Pick a song": song = pick(songs)
+```
+
+`shuffle(songs)` gives the whole list in a random order.
+
+============================================================
+FILE: docs/from-python.md
+============================================================
+
+# Coming from Python
+
+You'll recognize a lot: indenting shows blocks, and lines end with a colon. This page is the differences.
+
+## The same thing in both
+
+| Python | Takesie |
+|---|---|
+| `# a note` | `// a note` |
+| `print(x)` | `say x` |
+| `x = 5` | `x = 5` |
+| `x += 1` | `x + 1` |
+| `x == 5`, `x != 5` | `x is 5`, `x is not 5` |
+| `True`, `False`, `None` | `yes`, `no`, `nothing` |
+| `f"Hi {name}"` | `"Hi $name"` |
+| `f"{a + b}"` | `"$(a + b)"` |
+| `elif` | `else if` |
+| `for x in items:` | `for x in items:` |
+| `for i, x in enumerate(items, 1):` | `for x, i in items:` |
+| `for i in range(1, 11):` | `for i in 1 to 10:` |
+| `break`, `continue` | `stop`, `skip` |
+| `def f(a, b=1):` | `f(a, b = 1):` |
+| `return x` | `give x` |
+| `lambda n: n * 2` | `double(n) = n * 2` |
+| `items.append(x)` | `items + x` |
+| `items[0]`, `items[-1]` | `items.1`, `items.last` |
+| `len(items)` | `items.length` |
+| `[f(x) for x in items if x > 2]` | `items where it > 2 making f(it)` |
+| `sorted(items, key=..., reverse=True)` | `items sorted by it.plays down` |
+| `{"name": "Juno"}` | `(name: "Juno")` |
+| `d["name"]`, `d.get("name", "")` | `d.name`, `get(d, "name", "")` |
+| `7 % 2`, `2 ** 8` | `7 mod 2`, `2 ^ 8` |
+| `try:` `except E as e:` | `try:` `oops e:` |
+| `raise ValueError("no")` | `fail "no"` |
+| `input("Name? ")` | `ask("Name?")` |
+
+## What will surprise you
+
+**A sum on a line of its own changes the value.** In Python `score + 1` does nothing you can see. Here it adds 1 to `score`.
+
+**Counting starts at 1,** and ranges include the end. `1 to 3` is 1, 2, 3.
+
+**There's no truthiness.** `if items:` is a mistake. Write `if items.length > 0:`.
+
+**Assigning copies.** After `b = a`, changing `b` never changes `a`, even for lists.
+
+```takesie
+takesie 1
+a = [1, 2]
+b = a
+b + 3
+say a, b
+```
+
+It shows:
+
+```text
+[1, 2] [1, 2, 3]
+```
+
+**Loops can change the list.** Changing the item in a `for` changes the real one, and `remove` is safe while you loop.
+
+```takesie
+takesie 1
+songs = [(name: "Slow Tide", plays: 5), (name: "Ferry", plays: 900)]
+for song in songs:
+  song.plays + 1
+  if song.plays < 10: remove song
+say songs
+```
+
+It shows:
+
+```text
+[(name: "Ferry", plays: 901)]
+```
+
+**Commands can change values outside them,** with no `global`. Their inputs are copies.
+
+**Capitals don't matter.** `Score` and `score` are the same name.
+
+**`/` always gives an exact answer,** as in Python 3. Use `floor(a / b)` for whole numbers.
+
+## A program in both
+
+Python:
+
+```python
+songs = [("Slow Tide", 1200), ("Paper Moon", 860), ("Northbound", 2300)]
+
+def best(items, count):
+    return sorted(items, key=lambda s: s[1], reverse=True)[:count]
+
+for i, (name, plays) in enumerate(best(songs, 2), 1):
+    print(f"{i}. {name}, {plays:,} plays")
+```
+
+Takesie:
+
+```takesie
+takesie 1
+songs = [
+  (name: "Slow Tide", plays: 1200),
+  (name: "Paper Moon", plays: 860),
+  (name: "Northbound", plays: 2300),
+]
+
+best(items, count) = slice(items sorted by it.plays down, 1, count)
+
+for song, i in best(songs, 2):
+  say "$i. $(song.name), $(commas(song.plays)) plays"
+```
+
+Both show:
+
+```text
+1. Northbound, 2,300 plays
+2. Slow Tide, 1,200 plays
+```
+
+## What isn't there
+
+No `import`, packages, classes, files, or internet. What Takesie has in their place is screens, so your program can be an app that people tap, and a past for every value.
+
+============================================================
+FILE: docs/from-html.md
+============================================================
+
+# Coming from HTML and CSS
+
+HTML says what's on a page, CSS says how it looks, and JavaScript says what it does. Takesie does all three in one file, with its own words. You don't write tags, and nothing needs closing.
+
+## The same page in both
+
+HTML and CSS:
+
+```html
+<style>
+  body { background: #111318; color: #f1f3f8; font-family: sans-serif; }
+  .card { background: #1e212a; border-radius: 10px; padding: 20px; }
+</style>
+
+<h1>Juno Vale</h1>
+<p>Late-night pop by the lake.</p>
+<div class="card">
+  <h2>Slow Tide</h2>
+  <a href="https://example.com/listen">Listen</a>
+</div>
+```
+
+Takesie:
+
+```takesie
+takesie 1
+look "dark"
+
+screen "Juno Vale":
+  title "Juno Vale"
+  text "Late-night pop by the lake."
+  card:
+    heading "Slow Tide"
+    link "Listen", "https://example.com/listen"
+```
+
+Where HTML puts things between an opening and a closing tag, Takesie pushes them in by two spaces under a colon.
+
+## Tags and pieces
+
+| HTML | Takesie |
+|---|---|
+| `<h1>Hi</h1>` | `title "Hi"` |
+| `<h2>Hi</h2>` | `heading "Hi"` |
+| `<p>Hi</p>` | `text "Hi"` |
+| `<small>Hi</small>` | `small "Hi"` |
+| `<a href="...">Go</a>` | `link "Go", "https://..."` |
+| `<img src="..." alt="A cover">` | `image "https://..." about "A cover"` |
+| `<button>Save</button>` | `button "Save": ...` |
+| `<input>` | `field "Name", name` |
+| `<textarea>` | `field "Notes", notes lines 5` |
+| `<input type="password">` | `field "Code", code secret` |
+| `<input type="checkbox">` | `toggle "Loud", loud` |
+| `<input type="range">` | `slider "Level", level, 0 to 10` |
+| `<select>` | `choice "Size", size, ["S", "M"] menu` |
+| `<progress>` | `meter done, total` |
+| `<audio>`, `<video>` | `audio "https://..."`, `video "https://..."` |
+| `<hr>` | `line` |
+| `<div>` side by side | `row:` |
+| `<div>` stacked | `column:` |
+| `<div>` with a box | `card:` |
+| a CSS grid | `grid across 3:` |
+| `<!-- a note -->` | `// a note` |
+
+## Styles and options
+
+There's no style sheet. `look` sets the style for the whole app, and options go at the end of a line.
+
+| CSS | Takesie |
+|---|---|
+| `color: coral` | `color "coral"` |
+| `background: #ff6a4d` | `background "#ff6a4d"` |
+| `font-size: 40px` | `size 40` |
+| `font-weight: bold` | `bold` |
+| `text-align: center` | `align "center"` |
+| `width: 200px` | `width 200` |
+| `gap: 24px` | `gap 24`, on a row, column, card or grid |
+| `border-radius` | `look "clean" corners 20`, for the whole app |
+| `font-family` | `look "clean" font "serif"`, for the whole app |
+| a class you use again | a part |
+
+You don't need to write anything for small screens. Text and pictures shrink to fit.
+
+## What you can do now that HTML can't
+
+Remember, count and choose, with nothing extra:
+
+```takesie
+takesie 1
+shows = ["Halifax", "Toronto", "Sarnia"]
+saved = []
+
+screen "Shows":
+  title "$(saved.length) saved"
+  for show in shows:
+    row:
+      text show
+      button "Saved" if show in saved else "Save" quiet:
+        if show in saved: saved - show
+        else: saved + show
+  button "Undo" quiet: undo
+```
+
+- `for` draws the same piece for each item in a list.
+- `if` works in the page itself.
+- A button's own block says what it does.
+- The page keeps itself up to date.
+
+## What HTML does that Takesie doesn't
+
+HTML has over a hundred tags and full control of every detail. Takesie has about twenty pieces and a few looks. Tables, forms that send, pages with their own addresses, and your own fonts aren't here yet. You also can't paste HTML or CSS into a program. The roadmap says what's coming.
+
+============================================================
+FILE: docs/from-react.md
+============================================================
+
+# Coming from React and JavaScript
+
+A Takesie screen works a lot like a React one: you say what it should look like for the values you have, and it updates when they change. There are no hooks and there's no build step.
+
+## React and Takesie
+
+| React | Takesie |
+|---|---|
+| a component | `part Name(inputs):` |
+| props | inputs, `part Card(title, size = 20):` |
+| `useState(0)` | `count = 0`, straight inside a part or at the left edge |
+| `setCount(count + 1)` | `count + 1` |
+| `value` and `onChange` | `field "Name", name` is linked both ways |
+| passing a setter down | an `@` input, `part Mixer(@level):` |
+| `children` | `inside` |
+| `useMemo`, or a value worked out in the body | `live total = price * count` |
+| `useEffect` on a value | `when total changes:` |
+| `setInterval` in an effect | `every 1:` |
+| `{open && <p>Hi</p>}` | `if open: text "Hi"` |
+| `{songs.map(s => <Row key={s.id} />)}` | `for s in songs: Row s key s.id` |
+| `localStorage` in an effect | `keep name = ""` |
+| a router | `go "Screen name"`, without addresses |
+| undo with a history array | `undo` |
+
+## JavaScript and Takesie
+
+| JavaScript | Takesie |
+|---|---|
+| `let x = 5`, `const x = 5` | `x = 5` |
+| `x += 1`, `x++` | `x + 1` |
+| `===`, `!==` | `is`, `is not` |
+| `&&`, `\|\|`, `!` | `and`, `or`, `not` |
+| `ok ? "a" : "b"` | `"a" if ok else "b"` |
+| `` `Hi ${name}` `` | `"Hi $name"` |
+| `null`, `undefined` | `nothing` |
+| `const f = (a, b = 1) => a + b` | `f(a, b = 1) = a + b` |
+| `return x` | `give x` |
+| `items[0]`, `items.at(-1)` | `items.1`, `items.last` |
+| `items.push(x)` | `items + x` |
+| `items.filter(x => x > 2)` | `items where it > 2` |
+| `items.map(x => x.name)` | `items making it.name` |
+| `items.includes(x)` | `items has x` |
+| `{ name: "Juno" }` | `(name: "Juno")` |
+| `{ ...a, ...b }` | `a + b` |
+| `a % b`, `a ** b` | `a mod b`, `a ^ b` |
+| `throw new Error("no")` | `fail "no"` |
+| `catch (e)` | `oops e:` |
+| `console.log(x)` | `say x` |
+
+## A component in both
+
+React:
+
+```jsx
+import { useState } from "react"
+
+function Counter({ label, step = 1 }) {
+  const [count, setCount] = useState(0)
+  return <button onClick={() => setCount(count + step)}>{label}: {count}</button>
+}
+
+export default function App() {
+  return (
+    <>
+      <Counter label="Likes" />
+      <Counter label="Streams" step={100} />
+    </>
+  )
+}
+```
+
+Takesie:
+
+```takesie
+takesie 1
+part Counter(label, step = 1):
+  count = 0
+  button "$label: $count": count + step
+
+screen "App":
+  Counter "Likes"
+  Counter "Streams" step 100
+```
+
+In both, each `Counter` keeps its own count.
+
+## How it behaves
+
+**Changes are plain statements.** There's no setter, and no copying before you change something nested. This changes one field of one item, and everything that uses it updates:
+
+```takesie
+takesie 1
+songs = [(id: 1, name: "Slow Tide", stars: 3), (id: 2, name: "Ferry", stars: 4)]
+
+part Stars(@score):
+  row:
+    text "$score"
+    button "+" quiet: if score < 5: score + 1
+
+screen "Songs":
+  for song in songs:
+    text song.name bold
+    Stars song.stars key song.id
+```
+
+**A change is there on the next line.** After `count + 1`, `count` already has its new value. There are no stale closures to think about.
+
+**Drawing can't change anything.** Changing a value straight inside a screen or part is a mistake. Changes go in a `button`, `when`, `every` or command.
+
+**A part's `count = 0` runs once for each use,** as `useState` does, and is let go when the part leaves the screen. In a `for`, give parts a `key` when items can move or be removed.
+
+**`live` finds what it depends on by itself.** There's no list of dependencies.
+
+**Yes and no are strict.** `if songs:` is a mistake. Write `if songs.length > 0:`.
+
+## What isn't there
+
+No `import`, packages, JSX, CSS, `fetch`, `async`, context or refs. One program is one file. Values at the left edge can be used by every part, which covers most of what context is for. You can't use React components inside Takesie, or the other way round.
+
+============================================================
+FILE: docs/cheat-sheet.md
+============================================================
+
+# Cheat sheet
+
+Takesie on one page, for people. The reference has the details.
+
+## Start
+
+```takesie
+takesie 1
+// This is a note. The line above is always first.
+say "Hello"
+```
+
+## Values
+
+| Write | Means |
+|---|---|
+| `score = 5` | make it, or change it |
+| `score + 1` | add 1 to it, on a line of its own |
+| `live total = price * 2` | works itself out again |
+| `keep best = 0` | saved on the visitor's device |
+| `5`, `2.5`, `15%` | numbers |
+| `"hi"` | text |
+| `"Hi $name, $(a + b)"` | values inside text |
+| `yes`, `no`, `nothing` | yes, no, and no value |
+| `["a", "b"]` | a list |
+| `(name: "Juno", age: 24)` | a group |
+
+## Sums and checks
+
+| Write | Means |
+|---|---|
+| `+ - * /` | add, subtract, multiply, divide |
+| `7 mod 2`, `2 ^ 8` | what's left over, to the power of |
+| `is`, `is not` | the same, not the same |
+| `<`, `>`, `<=`, `>=` | less, more, at most, at least |
+| `has`, `in`, `not in` | looks inside a list, group or text |
+| `and`, `or`, `not` | joins checks |
+
+## Choose and repeat
+
+```takesie
+takesie 1
+score = 7
+if score > 9: say "Wow"
+else if score > 5: say "Good"
+else: say "Keep going"
+
+size = "big" if score > 5 else "small"
+
+for song in ["Slow Tide", "Ferry"]: say song
+for i in 1 to 3: say i
+repeat 2: say size
+while score > 5: score - 1
+```
+
+`stop` leaves a loop, `skip` goes to the next round.
+
+## Lists and groups
+
+| Write | Means |
+|---|---|
+| `songs.1`, `songs.first`, `songs.last` | one item. Counting starts at 1 |
+| `songs.(i)` | the item at position `i` |
+| `songs.length` | how many |
+| `songs + "New"`, `songs - "Old"` | add one, take one out |
+| `remove songs.1` | take out by position |
+| `songs where it has "a"` | the ones that fit |
+| `songs making upper(it)` | something from each |
+| `songs sorted`, `sorted by it.plays down` | in order |
+| `song.name`, `song.plays + 1` | read and change a group |
+
+## Commands
+
+```takesie
+takesie 1
+double(n) = n * 2
+
+greet(name, hello = "Hi"):
+  if name is "": give "Who's there?"
+  give "$hello, $name"
+
+say double(4), greet("Juno"), greet("Juno", "Hey")
+```
+
+## The past
+
+| Write | Means |
+|---|---|
+| `undo` | take back the last tap |
+| `undo score` | one value, one step back |
+| `rewind score` | back to its first value |
+| `score 1 ago` | what it was before |
+| `history(score)` | everything it has been |
+
+## Screens
+
+```takesie
+takesie 1
+look "bright"
+name = ""
+level = 5
+loud = no
+size = "M"
+
+screen "Home":
+  title "Big words"
+  heading "Smaller words"
+  text "Words" size 24 color "coral" bold
+  field "Name", name hint "Type here"
+  slider "Level", level, 0 to 10
+  toggle "Loud", loud
+  choice "Size", size, ["S", "M", "L"]
+  meter level, 10
+  row:
+    button "Clear": name = ""
+    button "Next" quiet: go "Two"
+  card: text "In a box"
+  grid across 2:
+    image "" about "A cover"
+    image "" about "Another"
+  link "Listen", "https://example.com"
+
+screen "Two":
+  TopBar "Two"
+```
+
+## Your own parts
+
+```takesie
+takesie 1
+part Counter(label, step = 1):
+  count = 0
+  button "$label: $count": count + step
+
+part Louder(@level):
+  button "Louder": level + 1
+
+volume = 5
+
+screen "Home":
+  Counter "Likes"
+  Counter "Plays" step 10
+  Louder volume
+  text volume
+```
+
+An `@` input is linked to a value outside, so the part can change it.
+
+## Time and mistakes
+
+```takesie
+takesie 1
+left = 3
+every 1: if left > 0: left - 1
+when left is 0: say "Go"
+when left changes: say left
+
+try: say number("abc")
+oops why: say why
+```
+
+## Handy commands
+
+`round(n, 2)` `floor` `ceiling` `abs` `min` `max` `sum` `average` `random(1, 6)` `money(n)` `commas(n)` `upper` `lower` `trim` `split(t, ",")` `join(list, ", ")` `replace(t, a, b)` `pick(list)` `shuffle(list)` `reverse` `slice(x, 1, 3)` `date()` `daysUntil("2030-06-14")` `number(t, 0)`
+
+All of them, with their inputs, are in the language spec.
+
+============================================================
+FILE: docs/glossary.md
+============================================================
+
+# Glossary
+
+What the words in these docs mean, and what other languages call the same thing.
+
+| Word | Means | Elsewhere |
+|---|---|---|
+| **App** | a program with at least one screen | app, web app |
+| **Block** | the lines pushed in under a line that ends with a colon | block, body, suite |
+| **Built-in** | comes with the language | built-in, standard library |
+| **Coding language** | the words and rules you write instructions in | programming language |
+| **Command** | a named piece of code that does something or works something out | function, method |
+| **Condition** | something that is yes or no, such as `score > 5` | boolean expression |
+| **Give** | hand back an answer from a command | return |
+| **Group** | values with names, `(name: "Juno", age: 24)` | object, dictionary |
+| **Indenting** | pushing lines in with spaces, to show what belongs to what | indentation |
+| **Input** | a value you give to a command or part | parameter, argument |
+| **Item** | one thing in a list | element |
+| **Keep** | save a value on the visitor's device | local storage |
+| **List** | values in order, `["a", "b"]` | array |
+| **Live value** | a value that works itself out again when others change | computed or derived value |
+| **Look** | the style of the whole app | theme |
+| **Loop** | code that runs more than once: `for`, `while`, `repeat`, `forever` | loop |
+| **Mistake** | something the language can't do as written, reported with its line | error, exception |
+| **Name** | what you call a value | variable, identifier |
+| **Note** | a line for people, starting with `//` | comment |
+| **Nothing** | no value | null, None, undefined |
+| **Option** | a setting at the end of a line on a screen, such as `size 24` | prop, attribute |
+| **Part** | your own piece of screen, to use again | component |
+| **Past** | the values a name has had before | history |
+| **Piece** | something that goes on a screen, such as `text` or `button` | element, widget |
+| **Program** | the whole of what you write in one file | program, script |
+| **Range** | numbers counted out, `1 to 10` | range |
+| **Run** | have the computer follow the program | run, execute |
+| **Screen** | one page of an app | page, view |
+| **Text** | letters in quotes | string |
+| **Undo** | go back a step | needs code of its own in most languages |
+| **Value** | a number, text, yes or no, list, group or nothing | value |
+| **Yes or no** | `yes` or `no` | boolean, `true` or `false` |
+
+============================================================
+FILE: docs/faq.md
+============================================================
+
+# Questions and answers
+
+## Is Takesie a real coding language?
+
+Yes. It has its own words, grammar and rules, with values, conditions, loops, commands and handling for mistakes. You can write any calculation in it, as well as apps. What is Takesie? goes through it.
+
+## Is it like HTML?
+
+Partly. Both describe what's on a page. HTML stops there, and Takesie also says what the page does: sums, choices, buttons, timers and undo. Coming from HTML puts them side by side.
+
+## Is it easier than Python?
+
+It's smaller, so there's less to learn, and it's made for one job. Python can do far more, and has far more books, courses and people to ask. If you know some Python, coming from Python shows what's different.
+
+## Do I need to know how to code?
+
+No. First steps starts from nothing. You can also ask an AI to write it, and change what it gives you.
+
+## Where do I write it?
+
+On the Takesie website, on a phone or a computer. It isn't open yet.
+
+## Can I download or install it?
+
+No. There's no download, package or installer, and none is planned. If a page or an AI gives you an install command for Takesie, it's wrong.
+
+## Can my AI write it?
+
+Yes, once it has read the language. No AI has seen Takesie before, so give it the language on one page first. Set up your AI says how.
+
+## What can I make?
+
+Small apps and one-page sites: lists, calculators, quizzes, timers, planners, artist pages. The examples are all whole programs.
+
+## What can't it do?
+
+Not yet: sign people in, share data between visitors, send forms, load data from the internet, hold several pages with their own addresses, or make app store apps. The roadmap says what's planned.
+
+## How does undo work?
+
+Every value keeps its past without you asking. `undo` takes back everything the last tap did, however many values it changed. It works on taps, typing, sliders and switches. The past has the rules.
+
+It takes back what happened in the app. It can't take back things outside it, such as a link someone has opened.
+
+## Where does saved data go?
+
+`keep` saves in the visitor's own browser, on their device. It isn't sent anywhere. That also means it isn't backed up, it doesn't follow them to another device, and clearing the browser's data removes it.
+
+## Does it work on phones?
+
+Yes. Apps run in the browser, and big text shrinks to fit a small screen. Testing on many real phones and browsers is still on the list.
+
+## Can I mix in HTML, CSS or JavaScript?
+
+No. Text from a program always goes on the page as text, never as HTML, which keeps apps safe. Use `look`, colors, sizes and your own parts to change how things look.
+
+## Why does counting start at 1?
+
+Because people count that way. The first song is `songs.1`. Python and JavaScript start at 0.
+
+## Is it ready for real work?
+
+Not yet. It's version 0.1. It runs, and the samples in these docs are tested, but things may still change. Keep a copy of anything you'd be sad to lose.
+
+## Can I copy or reuse it?
+
+There's no license yet. One is on its way, and it will say what you can do with what's here. Takesie isn't an open source project.
+
+## Who makes it?
+
+Morning Records, a record label in Ontario, Canada. For a security problem, see SECURITY.md.
+
+============================================================
+FILE: docs/ai-setup.md
+============================================================
+
+# Use it with AI
+
+No AI has seen Takesie before, so give it the language on one page first. That page has every rule, and working examples. For bigger programs, or when it keeps making mistakes, add the mistakes AIs make and some good answers. Everything in one file suits tools that can hold a lot of text.
+
+An AI writes the program, and you paste it into the Takesie website to run it. **The website isn't open yet.** There's nothing to install, now or later.
+
+## In a chat: ChatGPT, Claude, Gemini, Grok and others
+
+1. Open ai.md, copy all of it and paste it into a new chat.
+2. Ask for what you want, such as: "Using only the language above, make a tip calculator. Give me the whole program."
+3. Paste the answer into the Takesie website, once it's open. If it shows a mistake, copy the whole message back to your AI. It names the line and the fix.
+
+To save pasting each time, add the page to a project's files or instructions, in chat apps that have projects.
+
+## In a coding tool
+
+Copy the page into your app's folder, under the name your tool looks for:
+
+- **Claude Code:** `CLAUDE.md`
+- **Codex, Cursor and other tools that follow the AGENTS.md convention:** `AGENTS.md`
+- **Gemini CLI:** `GEMINI.md`
+
+## A prompt to start from
+
+> Read the Takesie guide in this folder. Then make [what you want] in app.takesie. Use only what's in the guide. If I asked for something Takesie can't do yet, tell me. Give me the whole program, so I can paste it into the Takesie website.
+
+============================================================
+FILE: docs/how-it-works.md
+============================================================
+
+# How it works
+
+## What's ours
+
+All of the language: its syntax, the reader, the checker, the machine that runs it, the memory of the past, the parts, the looks and the way it draws a screen. It has no packages inside, no parser generator, no React or other UI library, and it never hands a program to JavaScript's `eval`.
+
+Like every language, it stands on something. Takesie is written in JavaScript, and browsers show its apps as HTML and CSS.
+
+The typefaces used to draw the logo are other people's. They're listed in THIRD-PARTY.md.
+
+## From text to app
+
+1. **Reading.** The program is split into words, numbers and symbols, then turned into a tree of what's inside what.
+2. **Checking.** Every name is looked up before anything runs. Unknown names, wrong inputs and changes to things that can't change are caught here.
+3. **Running.** The program runs in short slices with a rest in between, so a loop that never ends can't freeze the page.
+4. **Showing.** Only the parts of the screen that are different get changed.
+
+## How it remembers
+
+Lists and groups are never changed in place. A change makes a new one and shares what it can with the old one, so keeping the past is cheap.
+
+Each change is written down with the tap it belongs to. That's how `undo` can take back a whole tap at once.
+
+## The first line
+
+`takesie 1` says what a program is written in, and which version of the language it needs. Nothing runs without it.
+
+## Finished files
+
+An app turns into one web page file, with everything it needs inside. Finished files carry a Takesie signature that shows they were made with it. It holds no personal information, and it contacts nobody.
+
+## Safety
+
+Words from a program or its data always go on the page as text, never as HTML. Links only follow web, mail and phone addresses. Pictures, sound and video only load over `https`. A program can't reach the page around it, the network or other files.
+
+============================================================
+FILE: docs/roadmap.md
+============================================================
+
+# Roadmap
+
+What's missing, in the order it's planned. Nothing here is promised by a date, and nothing here works yet.
+
+**Being built now:** the website, sites with several pages, saving a site as a folder of files, and movement.
+
+## Before it's ready for real work
+
+- [ ] The Takesie website, where people write and run programs
+- [ ] Testing on real phones and in Safari, Chrome, Firefox and Edge
+- [ ] A test for every message a mistake can give
+- [ ] A check with screen readers
+- [ ] Speed measured on big programs, on an ordinary phone
+- [ ] An outside look at security
+- [ ] A promise about what stays the same between versions
+- [ ] A license
+
+## For real sites
+
+This is what a full site needs and Takesie doesn't have yet.
+
+- [ ] An address for each screen, such as `/releases/slow-tide/`, that can be shared and opened directly
+- [ ] One page made for each item in a list, such as a page for every release
+- [ ] Every page as plain HTML, so search engines can read all of them
+- [ ] A title, description and share picture for each page, and data for search results
+- [ ] Forms that send to an address you already have, with a clear message when it doesn't work
+- [ ] More control of layout: full-width sections, side by side on a computer and stacked on a phone
+- [ ] Your own fonts
+- [ ] Menus, footers, and pop-ups
+- [ ] Movement, for people who haven't turned it off
+- [ ] Pictures in the right size for each screen
+- [ ] A site as a folder of files, with room for your own pictures
+
+## For the language
+
+- [ ] More than one file in a program
+- [ ] Reading data from the internet
+- [ ] Redo, after an undo
+- [ ] Moving items in a list by dragging
+- [ ] Translated error messages, starting with French
+- [ ] Colors for code in popular editors
+
+## Later
+
+- [ ] Signed files, so anyone can check that a finished app really came from Takesie
+- [ ] Real iPhone and Android apps
+- [ ] Data shared between visitors
+
+============================================================
+FILE: examples/artist.takesie
+============================================================
+
+```takesie
+takesie 1
+// An artist page. Change the names, dates and links to yours.
+look "bright"
+
+songs = [
+  (name: "Slow Tide", length: "3:12"),
+  (name: "Paper Moon", length: "2:48"),
+  (name: "Northbound", length: "3:40"),
+]
+shows = [
+  (date: "Mar 6", place: "Harbour Hall", city: "Halifax"),
+  (date: "Mar 13", place: "The Garrison", city: "Toronto"),
+]
+tab = "Music"
+hearts = 128
+
+screen "Artist":
+  Hero "Juno Vale", "New single, Slow Tide, out now."
+  row:
+    link "Listen", "https://example.com/listen"
+    button "♥ $hearts" quiet: hearts + 1
+  Tabs tab, ["Music", "Shows", "About"]
+  if tab is "Music":
+    for song, i in songs: Track i, song.name length song.length
+  else if tab is "Shows":
+    for show in shows: TourDate show.date, show.place city show.city
+  else:
+    text "Juno Vale writes late-night pop by the lake. This is a made-up artist, so swap in your own words."
+    Fold "contact": link "Email", "mailto:hello@example.com"
+```
+
+============================================================
+FILE: examples/convert.takesie
+============================================================
+
+```takesie
+takesie 1
+// A unit converter. Each unit says how many metres it is, so any two can be compared.
+metres = (mm: 0.001, cm: 0.01, m: 1, km: 1000, inches: 0.0254, feet: 0.3048, miles: 1609.344)
+amount = 1
+from = "miles"
+into = "km"
+live answer = amount * metres.(from) / metres.(into)
+
+screen "Convert":
+  title "$(commas(round(answer, 4))) $into"
+  field "Amount", amount
+  choice "From", from, keys(metres) menu
+  choice "To", into, keys(metres) menu
+  button "Swap" quiet:
+    old = from
+    from = into
+    into = old
+```
+
+============================================================
+FILE: examples/flashcards.takesie
+============================================================
+
+```takesie
+takesie 1
+// Flashcards. Cards you miss go to the back of the pile.
+start = [
+  (front: "la maison", back: "house"),
+  (front: "le chat", back: "cat"),
+  (front: "la lune", back: "moon"),
+  (front: "le bateau", back: "boat"),
+]
+pile = shuffle(start)
+shown = no
+missed = 0
+
+next(knew):
+  card = pile.first
+  remove pile.1
+  if not knew:
+    pile + card
+    missed + 1
+  shown = no
+
+screen "Cards":
+  if pile.length > 0:
+    small "$(pile.length) to go"
+    meter start.length - pile.length, start.length
+    card:
+      text pile.first.front size 44 bold align "center"
+      text pile.first.back if shown else "?" size 28 align "center"
+    if shown:
+      row:
+        button "Missed it" quiet: next(no)
+        button "Knew it": next(yes)
+    else:
+      button "Show": shown = yes
+  else:
+    title "All done"
+    text "Perfect." if missed is 0 else "You missed $missed along the way."
+    button "Again":
+      pile = shuffle(start)
+      missed = 0
+  button "Undo" quiet: undo
+```
+
+============================================================
+FILE: examples/habits.takesie
+============================================================
+
+```takesie
+takesie 1
+// Tick off habits. It keeps the last days you did each one, on your device.
+keep habits = [(name: "Practice scales", days: []), (name: "Write one line", days: [])]
+newOne = ""
+live today = date().text
+
+screen "Habits":
+  title date().weekday
+  for habit in habits:
+    row:
+      column gap 0:
+        text habit.name bold
+        small "$(habit.days.length) days so far"
+      if today in habit.days: button "Done" quiet: habit.days - today
+      else: button "Do it": habit.days + today
+  row:
+    field "New habit", newOne
+    button "Add": if trim(newOne) is not "":
+      habits + (name: trim(newOne), days: [])
+      newOne = ""
+  button "Undo" quiet: undo
+```
+
+============================================================
+FILE: examples/merch.takesie
+============================================================
+
+```takesie
+takesie 1
+// A merch table: tap what someone wants, and it adds up. It doesn't take payments.
+look "bright"
+items = [
+  (name: "Vinyl", price: 35, count: 0),
+  (name: "T-shirt", price: 30, count: 0),
+  (name: "Poster", price: 12, count: 0),
+]
+keep sold = 0
+paid = 0
+live total = sum(items making it.price * it.count)
+
+screen "Merch":
+  title money(total)
+  for item in items:
+    Stepper "$(item.name), $(money(item.price))", item.count most 20
+  if total > 0:
+    field "They gave me", paid
+    if paid >= total: text "Change: $(money(paid - total))" size 28 bold
+    button "Done":
+      sold + total
+      paid = 0
+      for item in items: item.count = 0
+  line
+  small "Sold so far: $(money(sold))"
+  button "Undo" quiet: undo
+```
+
+============================================================
+FILE: examples/notes.takesie
+============================================================
+
+```takesie
+takesie 1
+// Notes with a search box and a screen of their own. Saved on your device.
+keep notes = [(title: "Second verse", words: "Something about the harbour lights")]
+search = ""
+open = 1
+
+screen "Notes":
+  title "Notes"
+  field "Search", search
+  for note, i in notes:
+    if note.title has search or note.words has search:
+      button "Untitled" if note.title is "" else note.title quiet:
+        open = i
+        go "Note"
+  if notes.length is 0: Empty "Nothing written yet."
+  button "New note":
+    notes + (title: "", words: "")
+    open = notes.length
+    go "Note"
+  button "Undo" quiet: undo
+
+screen "Note":
+  TopBar "Note"
+  if open <= notes.length:
+    field "Title", notes.(open).title
+    field "Words", notes.(open).words lines 8
+    small "$(length(split(trim(notes.(open).words), " "))) words"
+    Confirm "delete" question "Delete this note?":
+      remove notes.(open)
+      go back
+```
+
+============================================================
+FILE: examples/parts.takesie
+============================================================
+
+```takesie
+takesie 1
+// Make your own parts. Each use keeps its own values.
+part Counter(label, step = 1):
+  count = 0
+  row:
+    text "$label: $count" size 22 bold
+    button "+$step": count + step
+
+// An @ input is linked to a value outside, so the part can change it.
+part Mixer(name, @level):
+  card:
+    row:
+      heading name
+      button "Mute" quiet: level = 0
+    slider "Level", level, 0 to 10
+
+// inside is where the block given to a part goes.
+part Panel(name):
+  card:
+    heading name
+    inside
+
+drums = 7
+bass = 4
+
+screen "Parts":
+  title "Parts"
+  Counter "Likes"
+  Counter "Streams" step 100
+  Mixer "Drums", drums
+  Mixer "Bass", bass
+  Panel "Balance":
+    meter drums + bass, 20
+    text "$(drums + bass) of 20"
+  button "Undo": undo
+```
+
+============================================================
+FILE: examples/pixels.takesie
+============================================================
+
+```takesie
+takesie 1
+// Draw with squares. Every tap can be undone.
+size = 6
+color = "coral"
+squares = copies("soft", size * size)
+
+screen "Pixels":
+  title "Pixels"
+  choice "Color", color, ["coral", "gold", "teal", "navy", "soft"]
+  grid across size gap 4:
+    for square, i in squares:
+      button " " color square: squares.(i) = color
+  row:
+    button "Undo" quiet: undo
+    button "Clear" quiet: squares = copies("soft", size * size)
+```
+
+============================================================
+FILE: examples/poll.takesie
+============================================================
+
+```takesie
+takesie 1
+// A poll for a room full of people passing one phone around.
+question = "Which song should open the show?"
+votes = ("Slow Tide": 0, "Paper Moon": 0, "Northbound": 0)
+live total = sum(values(votes))
+
+percent(count) = 0 if total is 0 else round(count / total * 100)
+
+screen "Vote":
+  title question
+  for count, name in votes: button "$name" quiet width 300: votes.(name) + 1
+  button "See the results": go "Results"
+
+screen "Results":
+  TopBar "Results"
+  text "$total votes" if total is not 1 else "1 vote"
+  for count, name in votes:
+    text "$name, $(percent(count))%" bold
+    meter count, max(total, 1)
+  row:
+    button "Undo a vote" quiet: undo
+    Confirm "clear": for count, name in votes: votes.(name) = 0
+```
+
+============================================================
+FILE: examples/practice.takesie
+============================================================
+
+```takesie
+takesie 1
+// A practice timer: work, rest, repeat. when runs at the moment something becomes true.
+look "dark" accent "gold"
+work = 25
+rest = 5
+left = work * 60
+mode = "Work"
+running = no
+rounds = 0
+
+twoDigits(n) = "0$n" if n < 10 else "$n"
+
+every 1: if running and left > 0: left - 1
+
+when left is 0:
+  if mode is "Work":
+    rounds + 1
+    mode = "Rest"
+    left = rest * 60
+  else:
+    mode = "Work"
+    left = work * 60
+
+screen "Practice":
+  small "$mode, $rounds done"
+  text "$(floor(left / 60)):$(twoDigits(left mod 60))" size 96 bold align "center"
+  row align "center":
+    button "Pause" if running else "Start": running = not running
+    button "Skip" quiet: left = 0
+  Fold "lengths":
+    Stepper "Work, minutes", work least 1 most 90 step 5
+    Stepper "Rest, minutes", rest least 1 most 30
+    button "Use these" quiet:
+      mode = "Work"
+      left = work * 60
+```
+
+============================================================
+FILE: examples/quiz.takesie
+============================================================
+
+```takesie
+takesie 1
+// A quiz with three screens. go moves between them.
+questions = [
+  (ask: "How many strings does a bass usually have?", choices: ["4", "5", "6"], answer: "4"),
+  (ask: "Which lake is Toronto on?", choices: ["Erie", "Huron", "Ontario"], answer: "Ontario"),
+  (ask: "What does BPM count?", choices: ["Bars", "Beats", "Breaks"], answer: "Beats"),
+]
+number = 1
+score = 0
+live question = questions.(number)
+
+choose(answer):
+  if answer is question.answer: score + 1
+  if number < questions.length: number + 1
+  else: go "Result"
+
+screen "Start":
+  title "Three quick questions"
+  button "Go": go "Quiz"
+
+screen "Quiz":
+  small "Question $number of $(questions.length)"
+  meter number - 1, questions.length
+  heading question.ask
+  for choice in question.choices: button choice quiet width 400: choose(choice)
+
+screen "Result":
+  title "You got $score out of $(questions.length)"
+  text "Perfect." if score is questions.length else "Not bad. Go again?"
+  button "Play again":
+    number = 1
+    score = 0
+    go "Start"
+```
+
+============================================================
+FILE: examples/setlist.takesie
+============================================================
+
+```takesie
+takesie 1
+// A set list planner. Add songs, put them in order, and see if they fit your slot.
+look "dark"
+
+keep songs = [
+  (name: "Slow Tide", minutes: 4),
+  (name: "Paper Moon", minutes: 3),
+]
+keep slot = 30
+newName = ""
+newMinutes = 3
+live total = sum(songs making it.minutes)
+live left = slot - total
+
+addSong():
+  if trim(newName) is "": give
+  songs + (name: trim(newName), minutes: newMinutes)
+  newName = ""
+
+moveUp(i):
+  above = songs.(i - 1)
+  songs.(i - 1) = songs.(i)
+  songs.(i) = above
+
+screen "Set list":
+  title "Set list"
+  meter total, slot
+  if left >= 0: text "$left minutes left" size 24 bold
+  else: text "$(0 - left) minutes too long" size 24 bold color "salmon"
+  for song, i in songs:
+    row:
+      text "$i. $(song.name)" bold
+      small "$(song.minutes) min"
+      if i > 1: button "Up" quiet: moveUp(i)
+      button "×" quiet: remove song
+  if songs.length is 0: Empty "No songs yet."
+  card:
+    field "Song", newName hint "What's it called?"
+    Stepper "Minutes", newMinutes least 1 most 15
+    button "Add": addSong()
+  slider "My slot, in minutes", slot, 5 to 90 step 5
+  button "Undo" quiet: undo
+```
+
+============================================================
+FILE: examples/stopwatch.takesie
+============================================================
+
+```takesie
+takesie 1
+// A stopwatch with laps. every runs a block again and again.
+look "dark"
+time = 0
+running = no
+laps = []
+
+every 0.1: if running: time + 0.1
+
+screen "Stopwatch":
+  text fixed(time, 1) size 96 bold align "center"
+  row align "center":
+    button "Stop" if running else "Start": running = not running
+    button "Lap" quiet: if running: laps + time
+    button "Reset" quiet:
+      running = no
+      time = 0
+      laps = []
+  for lap, i in laps:
+    row:
+      text "Lap $i"
+      text fixed(lap, 1) bold align "right"
+```
+
+============================================================
+FILE: examples/story.takesie
+============================================================
+
+```takesie
+takesie 1
+// A story where the reader picks what happens. Undo is how you go back a page.
+look "dark" font "serif"
+scenes = (
+  dock: (
+    words: "The last ferry is leaving. Your guitar is still on the dock.",
+    choices: [(say: "Jump back for it", to: "missed"), (say: "Let it go", to: "ferry")],
+  ),
+  missed: (
+    words: "You have the guitar. The ferry is a small light on the lake.",
+    choices: [(say: "Play until morning", to: "morning")],
+  ),
+  ferry: (
+    words: "Halfway across, someone hands you a battered old bass.",
+    choices: [(say: "Take it", to: "morning")],
+  ),
+  morning: (words: "By sunrise you have a new song.", choices: []),
+)
+at = "dock"
+pages = 1
+live scene = scenes.(at)
+
+screen "Story":
+  small "Page $pages"
+  text scene.words size 26
+  for option in scene.choices:
+    button option.say quiet:
+      at = option.to
+      pages + 1
+  if scene.choices.length is 0: text "The end." bold
+  if pages > 1: button "Take it back": undo
+```
+
+============================================================
+FILE: examples/sums.takesie
+============================================================
+
+```takesie
+takesie 1
+// No screen, only working things out: commands that call themselves, loops and lists.
+factorial(n) = 1 if n < 2 else n * factorial(n - 1)
+
+gcd(a, b) = a if b is 0 else gcd(b, a mod b)
+
+isPrime(n):
+  if n < 2: give no
+  for i in 2 to floor(sqrt(n)): if n mod i is 0: give no
+  give yes
+
+quickSort(list):
+  if list.length < 2: give list
+  middle = list.1
+  rest = slice(list, 2, list.length)
+  give quickSort(rest where it < middle) + [middle] + quickSort(rest where it >= middle)
+
+binary(n) = "$n" if n < 2 else "$(binary(floor(n / 2)))$(n mod 2)"
+
+fizz(n):
+  if n mod 15 is 0: give "FizzBuzz"
+  if n mod 3 is 0: give "Fizz"
+  if n mod 5 is 0: give "Buzz"
+  give n
+
+say "10 factorial is $(commas(factorial(10)))"
+say "The biggest number that divides 84 and 36 is $(gcd(84, 36))"
+say "Primes up to 30:", (1 to 30) where isPrime(it)
+say "Sorted by hand:", quickSort([5, 3, 8, 1, 9, 2])
+say "42 in binary is $(binary(42))"
+say join((1 to 15) making fizz(it), " ")
+```
+
+============================================================
+FILE: examples/table.takesie
+============================================================
+
+```takesie
+takesie 1
+// Book a table. Tap a few buttons, then drag Rewind.
+guests = 2
+seat = "Window"
+live total = guests * 40
+
+screen "Table":
+  title "Book a table"
+  row:
+    button "-" quiet: if guests > 1: guests - 1
+    text guests size 64 bold align "center"
+    button "+": guests + 1
+  choice "Seat", seat, ["Window", "Bar", "Patio"]
+  text "$guests at the $(lower(seat)), $(money(total))"
+  button "Undo" quiet: undo
+```
+
+============================================================
+FILE: examples/tictactoe.takesie
+============================================================
+
+```takesie
+takesie 1
+// Noughts and crosses for two people on one phone. Undo takes back a move.
+board = copies("", 9)
+turn = "X"
+lines = [[1, 2, 3], [4, 5, 6], [7, 8, 9], [1, 4, 7], [2, 5, 8], [3, 6, 9], [1, 5, 9], [3, 5, 7]]
+
+findWinner():
+  for line in lines:
+    a = board.(line.1)
+    if a is not "" and a is board.(line.2) and a is board.(line.3): give a
+  give ""
+
+live winner = findWinner()
+live full = "" not in board
+
+play(i):
+  if board.(i) is not "" or winner is not "": give
+  board.(i) = turn
+  turn = "O" if turn is "X" else "X"
+
+screen "Game":
+  title "$winner wins" if winner is not "" else "It's a draw" if full else "$turn to play"
+  grid across 3 gap 8:
+    for square, i in board:
+      button " " if square is "" else square size 40: play(i)
+  row:
+    button "Undo" quiet: undo
+    button "New game" quiet:
+      board = copies("", 9)
+      turn = "X"
+```
+
+============================================================
+FILE: examples/tip.takesie
+============================================================
+
+```takesie
+takesie 1
+// Split a bill. live values work themselves out again when anything changes.
+bill = 80
+tip = 15
+people = 2
+live total = bill + bill * tip / 100
+
+screen "Tip":
+  title "What do we owe?"
+  field "Bill", bill
+  slider "Tip %", tip, 0 to 30
+  Stepper "People", people least 1 most 20
+  card:
+    text "$(money(total / people)) each" size 34 bold
+    small "$(money(total)) in all, with $(money(total - bill)) for the tip"
+  button "Undo" quiet: undo
+```
+
+============================================================
+FILE: examples/todo.takesie
+============================================================
+
+```takesie
+takesie 1
+// A to-do list that remembers itself between visits.
+keep todos = [(text: "Mix the new single", done: no), (text: "Book the studio", done: yes)]
+draft = ""
+live left = (todos where not it.done).length
+
+addTodo():
+  if trim(draft) is "": give
+  todos + (text: trim(draft), done: no)
+  draft = ""
+
+screen "To do":
+  title "$left left to do"
+  row:
+    field "New one", draft hint "What needs doing?"
+    button "Add": addTodo()
+  for todo in todos:
+    row:
+      toggle todo.text, todo.done
+      button "×" quiet: remove todo
+  if todos.length is 0: Empty "Nothing here. Enjoy it."
+  row:
+    button "Clear done" quiet: todos where not it.done
+    button "Undo" quiet: undo
+```
+
+============================================================
+FILE: examples/words.takesie
+============================================================
+
+```takesie
+takesie 1
+// No screen needed. say writes a line, and the answer shows as text.
+songs = [
+  (title: "Slow Tide", plays: 1200),
+  (title: "Paper Moon", plays: 860),
+  (title: "Northbound", plays: 2300),
+]
+
+best(list, count) = slice(list sorted by it.plays down, 1, count)
+
+say "Top songs"
+for song, i in best(songs, 2): say "$i. $(song.title), $(commas(song.plays)) plays"
+
+total = 0
+for song in songs: total + song.plays
+say "All together: $(commas(total))"
+say "The total went", history(total)
+say "Two changes ago it was $(total 2 ago)"
+```
+
+============================================================
+FILE: parts/artist.takesie
+============================================================
+
+```takesie
+takesie 1
+// The artist and music parts that come with Takesie. You don’t need to copy them: every program already has them.
+
+part Hero(name, line = "", photo = ""):
+  if photo is not "": image photo about name
+  title name size 56
+  if line is not "": text line size 20
+
+part Cover(title, by = "", art = "", link = ""):
+  column:
+    image art about title
+    text title bold
+    if by is not "": small by
+    if link is not "": link "Listen", link quiet
+
+part Track(number, title, length = "", link = ""):
+  row:
+    text number width 28
+    text title bold
+    if length is not "": small length
+    if link is not "": link "Play", link quiet
+
+part TourDate(date, place, city = "", tickets = ""):
+  row:
+    column:
+      text date bold
+      small "$place" if city is "" else "$place, $city"
+    if tickets is "": small "Soon"
+    else: link "Tickets", tickets
+  line
+
+part Countdown(name, date):
+  live days = daysUntil(date)
+  card:
+    if days > 1:
+      text days size 64 bold
+      text "days until $name"
+    else if days is 1: text "$name is out tomorrow" size 26 bold
+    else if days is 0: text "$name is out today" size 26 bold
+    else: text "$name is out now" size 26 bold
+
+part Quote(words, from = ""):
+  card:
+    text "“$words”" size 20
+    if from is not "": small from
+
+part Follow(places):
+  row wrap gap 8:
+    for address, name in places: link name, address quiet
+```
+
+============================================================
+FILE: parts/everyday.takesie
+============================================================
+
+```takesie
+takesie 1
+// The everyday parts that come with Takesie. You don’t need to copy them: every program already has them.
+
+part Stepper(label, @amount, step = 1, least = 0, most = 1000000):
+  row:
+    text label
+    button "-" quiet: if amount - step >= least: amount - step
+    text amount bold align "center" width 56
+    button "+" quiet: if amount + step <= most: amount + step
+
+part Stat(value, label):
+  column gap 0:
+    text value size 32 bold
+    small label
+
+part Badge(words, color = "accent"):
+  text words size 14 bold background color
+
+part Tabs(@current, names):
+  row wrap gap 8:
+    for name in names:
+      if name is current: button name: current = name
+      else: button name quiet: current = name
+
+part Fold(label):
+  open = no
+  button "Hide $label" if open else "Show $label" quiet: open = not open
+  if open: inside
+
+part Confirm(label, question = "Are you sure?"):
+  asking = no
+  if asking:
+    text question bold
+    row:
+      button "Yes, $label":
+        asking = no
+        inside
+      button "No" quiet: asking = no
+  else:
+    button label quiet: asking = yes
+
+part Rating(label, @stars, most = 5):
+  column:
+    text label bold
+    row wrap gap 4:
+      for n in 1 to most:
+        button "★" if n <= stars else "☆" quiet: stars = n
+
+part TopBar(name):
+  row:
+    button "Back" quiet: go back
+    text name bold
+
+part Empty(words):
+  card: text words align "center"
+
+part UndoBar():
+  button "Undo" quiet: undo
+```

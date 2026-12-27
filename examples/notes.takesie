@@ -1,0 +1,30 @@
+takesie 1
+// Notes with a search box and a screen of their own. Saved on your device.
+keep notes = [(title: "Second verse", words: "Something about the harbour lights")]
+search = ""
+open = 1
+
+screen "Notes":
+  title "Notes"
+  field "Search", search
+  for note, i in notes:
+    if note.title has search or note.words has search:
+      button "Untitled" if note.title is "" else note.title quiet:
+        open = i
+        go "Note"
+  if notes.length is 0: Empty "Nothing written yet."
+  button "New note":
+    notes + (title: "", words: "")
+    open = notes.length
+    go "Note"
+  button "Undo" quiet: undo
+
+screen "Note":
+  TopBar "Note"
+  if open <= notes.length:
+    field "Title", notes.(open).title
+    field "Words", notes.(open).words lines 8
+    small "$(length(split(trim(notes.(open).words), " "))) words"
+    Confirm "delete" question "Delete this note?":
+      remove notes.(open)
+      go back
