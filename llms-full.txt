@@ -42,7 +42,7 @@ Takesie makes apps and sites. Files end in `.takesie`. Every value remembers its
 
 ## Rules that matter most
 
-1. **The first line is always `takesie 1`.** Nothing runs without it.
+1. **The first line is always `takesie 1`.** Nothing runs without it. The editor and AI paste do not insert this line for you.
 2. **Blocks** start with `:` and are pushed in by two spaces. No brackets, no `end`. One short line can follow the colon.
 3. **`name = value`** makes a value, or changes it. There's no `let`, `var` or `const`.
 4. **`name + 1` on its own line changes `name`.** So do `score * 2`, `list + item`, `list - item` and `list where ...`. Never write `score += 1`.

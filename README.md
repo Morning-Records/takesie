@@ -3,17 +3,19 @@
   <img src="brand/logo-light.svg" alt="Takesie" width="210">
 </picture>
 
-# Build it. Break it. Take it back.
+# Takesie
 
-Takesie is a small programming language for making apps and websites. Every value remembers its past, so undo is part of the language.
+**A programming language for building web apps and websites with built-in undo, reactive state, reusable UI parts, and portable HTML export.**
 
-**[Try Takesie →](https://takesie.dev/)** · [Learn the language](docs/guide.md) · [Examples](examples/README.md) · [Teach your AI](docs/ai.md)
+Takesie programs describe the interface, its appearance and its behavior together. Values remember their past; applications can undo a tap or return to an earlier state without implementing their own history system.
 
-> **Version 0.1 — early.** Takesie runs in your browser. It's still being built and isn't ready for important work.
+[**Open the playground →**](https://takesie.dev/playground/) · [Language reference](docs/reference.md) · [Examples](examples/README.md) · [AI guide](https://takesie.dev/llms-full.txt)
 
-![An illustration of taking a counter from 2 to 5, then rewinding to 2.](brand/demo.gif)
+> **Version 0.1 — early.** The browser playground is available. Takesie is not yet ready for important production work.
 
-## Write the entire app in one file
+<img src="brand/time-machine.png" alt="Takesie's live homepage with an interactive value history demonstration." width="900">
+
+## A complete Takesie program
 
 ```takesie
 takesie 1
@@ -26,25 +28,60 @@ screen "Table":
   button "Undo": undo
 ```
 
-The first line tells Takesie which language version to use. A colon opens a block; the indented lines are what belongs to it.
+Save the code as a `.takesie` file, or paste it into the browser playground. The first line is mandatory: a program without `takesie 1` is rejected. The number identifies the language version.
 
-Tap **One more**. The number changes. Tap **Undo**. The last tap is taken back, including every value it changed.
+<img src="brand/playground-rewind.gif" alt="Recording of the actual Takesie playground: add guests, undo a tap and rewind to the beginning." width="900">
 
-## A language with a memory
+## Language at a glance
 
-<img src="brand/rewind.png" alt="A value moves from 2, to 3, to 4, to 5, and undo brings it back to 4." width="600">
-
-| Write | What it does |
+| Area | Takesie |
 | --- | --- |
-| `guests + 1` | Change a value |
-| `guests 1 ago` | Read its previous value |
-| `history(guests)` | Read the values it has been |
-| `undo` | Take back the last tap |
-| `rewind guests` | Take the value back to where it started |
+| Source | `.takesie` files; indented blocks opened by a colon |
+| Values | Numbers, text, yes/no, lists, groups, calendar dates, commands and nothing |
+| Assignment | `score = 0`; standalone `score + 1` changes its value |
+| Conditions | `if score is 3:`; strict yes/no, not truthiness |
+| Loops | `for song in songs:`, `repeat`, `while`, `forever`; empty-list `else` |
+| Collections | Lists start at 1; groups have named values; `where`, `making`, `sorted` |
+| Commands | Your own commands take inputs and return with `give` |
+| Reactive state | `live` recalculates a derived value when its inputs change; `when` and `every` run actions |
+| Local persistence | `keep` saves values on the visitor's device |
+| UI | `screen`, parts, buttons, two-way bound fields, layout, menus, media and themes |
+| Dates | `date("2028-02-29")`, `today()`; day arithmetic, comparison and history |
+| Errors | Line, explanation and a suggested fix; early notes for definite mistakes |
+| Export | A self-contained app HTML file, or a static website folder with pages and assets |
 
-## Make your own parts
+[Full grammar and specification →](docs/spec.md)
 
-A part is a reusable piece of screen. Each use keeps its own values.
+## Undo is a language feature
+
+```takesie
+takesie 1
+score = 10
+score + 5
+score * 2
+say score, score 1 ago, history(score)
+undo score
+say score
+```
+
+Output:
+
+```text
+30 15 [10, 15, 30]
+15
+```
+
+| Operation | Behavior |
+| --- | --- |
+| `undo` | Takes back the entire last tap, even if several values changed |
+| `undo score` | Steps a named value back one change |
+| `rewind score` | Resets a value to its starting point |
+| `score 1 ago` | Reads an earlier value without changing the present |
+| `history(score)` | Returns the recorded values |
+
+Derived values stay up to date as their inputs change. The playground's rewind control lets you inspect earlier app states and carry on from there.
+
+## Reusable, stateful UI parts
 
 ```takesie
 takesie 1
@@ -57,44 +94,64 @@ screen "Home":
   Counter "Streams" step 100
 ```
 
-<img src="brand/component.png" alt="A Counter part used twice, with separate values." width="600">
+Each instance has its own state. Parts also support linked inputs, nested content, and keys for repeated items. [Seventeen ready-made parts](docs/parts.md#ready-made-parts) include everyday controls and pieces for music and artist pages.
 
-[Read the parts guide →](docs/parts.md)
+## Websites and export
 
-## Whole websites
+Takesie can generate multiple pages with distinct addresses, a shared frame, menus, custom fonts and pictures. Exported websites include plain HTML for search engines, per-page titles and descriptions, and a folder of files that can be put online with a static host.
 
-Create screens with their own addresses, a shared frame and menus. Takesie exports a folder of files with plain HTML for search engines. Add your own fonts and pictures.
+- [Whole websites guide](docs/websites.md)
+- [Complete website program](examples/site.takesie)
+- [Screens, layouts and custom parts](docs/parts.md)
 
-[Build a website →](docs/websites.md) · [Read the site example →](examples/site.takesie)
+## Validation, tests and dates
 
-## Check it before it goes live
+A form checks required fields, email-shaped values and custom yes/no conditions. Submit actions stay disabled until their form is valid. No information is sent to a server automatically.
 
-- Notes point out definite mistakes before code runs.
-- Tests press buttons, fill fields and check values.
-- Forms check their own fields before a submit action can run.
-- Calendar dates can be compared, changed, kept and undone.
+```takesie
+takesie 1
+address = ""
+done = no
+screen "Contact":
+  form:
+    field "Email", address required email
+    submit "Save": done = yes
+  if done: text "Saved"
+test "Contact":
+  fill "Email", "hello@example.com"
+  press "Save"
+  expect done is yes
+```
 
-[Read checks, forms, tests and dates →](docs/checks-tests-dates.md)
+<img src="brand/validated-form.png" width="900" alt="Actual Takesie editor showing a checked email field and a test program.">
 
-## Learn Takesie
+<img src="brand/test-result.png" width="900" alt="Actual Takesie playground test result: Passed: Contact.">
 
-| Start here | What to read |
+Each test starts an isolated app and presses or fills the same controls a visitor uses. Tests report failures with a line and explanation. Dates are real calendar days, so you can add whole days and calculate date differences.
+
+[Checks, forms, tests and dates →](docs/checks-tests-dates.md)
+
+## Teach an AI to write Takesie
+
+An AI can study Takesie's actual grammar, examples, error messages and supported parts before writing real Takesie code.
+
+| Resource | URL |
 | --- | --- |
-| Never coded before | [First steps](docs/first-steps.md) |
-| Already know a language | [Quick guide](docs/guide.md) · [From HTML](docs/from-html.md) · [From Python](docs/from-python.md) |
-| Build something | [Build an app](docs/build-an-app.md) · [Build an artist page](docs/build-an-artist-page.md) |
-| Look something up | [Reference](docs/reference.md) · [Language spec](docs/spec.md) · [Error guide](docs/errors.md) |
-| Browse ready-made programs | [Examples](examples/README.md) |
+| Short AI guide | [takesie.dev/docs/ai/](https://takesie.dev/docs/ai/) |
+| AI discovery index | [takesie.dev/llms.txt](https://takesie.dev/llms.txt) |
+| Complete machine-readable reference | [takesie.dev/llms-full.txt](https://takesie.dev/llms-full.txt) |
+| Example projects | [examples/](examples/README.md) |
+| Mistakes to avoid | [AI mistakes](docs/ai-mistakes.md) |
 
-## Use Takesie with your own AI
+## Learn and explore
 
-Give your AI the [one-page language guide](docs/ai.md), or the [complete reference in one file](llms-full.txt). Ask it for the app you want, then paste its Takesie program into the playground.
+[First steps](docs/first-steps.md) · [Quick guide](docs/guide.md) · [Build an app](docs/build-an-app.md) · [Build an artist page](docs/build-an-artist-page.md) · [From HTML](docs/from-html.md) · [From Python](docs/from-python.md) · [From React](docs/from-react.md)
 
-[AI setup](docs/ai-setup.md) · [AI examples](docs/ai-examples.md) · [AI mistakes](docs/ai-mistakes.md)
+[Language reference](docs/reference.md) · [Specification](docs/spec.md) · [Cookbook](docs/cookbook.md) · [Cheat sheet](docs/cheat-sheet.md) · [Error guide](docs/errors.md)
 
-## Where it stands
+## Limitations and roadmap
 
-Takesie is for apps and websites that run in the browser. Accounts, shared data, forms that send, internet data and App Store apps are not available yet.
+Takesie currently uses single-file source programs. It does not have shared multi-visitor data, login, internet data fetching, form submission to a server, or native App Store apps. Larger multi-file projects, backend development and richer developer tools are future work, not features of this version.
 
 [Roadmap](docs/roadmap.md) · [Changelog](CHANGELOG.md) · [Contribution guide](CONTRIBUTING.md) · [Security](SECURITY.md)
 
