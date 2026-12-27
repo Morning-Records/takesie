@@ -1,0 +1,16 @@
+takesie 1
+// Split a bill. live values work themselves out again when anything changes.
+bill = 80
+tip = 15
+people = 2
+live total = bill + bill * tip / 100
+
+screen "Tip":
+  title "What do we owe?"
+  field "Bill", bill
+  slider "Tip %", tip, 0 to 30
+  Stepper "People", people least 1 most 20
+  card:
+    text "$(money(total / people)) each" size 34 bold
+    small "$(money(total)) in all, with $(money(total - bill)) for the tip"
+  button "Undo" quiet: undo

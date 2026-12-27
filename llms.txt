@@ -1,6 +1,6 @@
 # Takesie
 
-> A small programming language for apps and sites, where every value remembers its past and everything can be undone. Files end in .takesie. It isn't like Python or JavaScript, so read the one-page guide before writing any.
+> Takesie is a coding language for making apps and sites, in the way that Python and JavaScript are coding languages. Every value remembers its past, so everything can be undone. Files end in .takesie. It has its own words and rules, so read the one-page guide before writing any.
 
 ## Start here
 
@@ -8,6 +8,7 @@
 
 ## Docs
 
+- [What is Takesie?](docs/what-is-takesie.md): what the language is for, and how it compares to HTML, Python, JavaScript and React
 - [Guide](docs/guide.md): learn it step by step
 - [Reference](docs/reference.md): every rule and built-in command
 - [Screens and parts](docs/parts.md): everything that goes on a screen, and how to make your own parts

@@ -1,14 +1,16 @@
 ![Takesie. Build it. Break it. Take it back.](brand/header.png)
 
-# Build it. Break it. Take it back.
+# Takesie is a coding language
 
-Takesie is a small programming language for apps and sites, where everything can be taken back.
+**You write code in it, the way you write Python or HTML, and it makes apps and sites.** Its files end in `.takesie`, and its big idea is that everything can be taken back.
 
 ![Drawing: tapping a button takes a number from 2 to 5, then a Rewind bar brings it back to 2.](brand/demo.gif)
 
-**[Guide](docs/guide.md)** · **[Examples](examples)** · **[Use it with AI](docs/ai-setup.md)** · **[Reference](docs/reference.md)** · **[Roadmap](docs/roadmap.md)**
+**[What is Takesie?](docs/what-is-takesie.md)** · **[Guide](docs/guide.md)** · **[Examples](examples)** · **[Use it with AI](docs/ai-setup.md)** · **[All the docs](docs/README.md)**
 
-## A whole app
+## What the code looks like
+
+This is a whole program. It makes a page with a number, a button that adds to it, and an undo button that works.
 
 ```takesie
 takesie 1
@@ -21,7 +23,72 @@ screen "Table":
   button "Undo": undo
 ```
 
-The button works, the screen keeps itself right, and Undo takes back the last tap. There's nothing to set up.
+- `takesie 1` says which language this is, and which version.
+- `guests = 2` makes a value, called a variable in most languages.
+- `screen` holds what people see. Indenting shows what belongs to what, as in Python.
+- `guests + 1` changes the value when someone taps, and the screen updates by itself.
+
+## Is it like HTML, Python or JavaScript?
+
+It's the same kind of thing: a language with its own words and its own rules. Each one is made for something different.
+
+- **HTML** says what's on a web page. On its own it can't count, choose or remember, so pages add CSS for the look and JavaScript for the behavior.
+- **Python** is for almost anything, such as data, AI, servers and scripts. It doesn't run in web pages by itself.
+- **JavaScript** is the main language browsers run. **React** is a library for it that builds screens out of components.
+- **Takesie** is only for apps and sites. What's on the page, how it looks and what it does are all in one language, and undo is built in.
+
+Here's the same small thing in the others: a number, and a way to add one.
+
+<details>
+<summary><b>HTML and JavaScript</b></summary>
+
+```html
+<p id="guests">2 guests</p>
+<button id="more">One more</button>
+
+<script>
+  let guests = 2
+  document.getElementById("more").onclick = () => {
+    guests += 1
+    document.getElementById("guests").textContent = guests + " guests"
+  }
+</script>
+```
+
+</details>
+
+<details>
+<summary><b>React</b></summary>
+
+```jsx
+import { useState } from "react"
+
+export default function Table() {
+  const [guests, setGuests] = useState(2)
+  return (
+    <>
+      <p>{guests} guests</p>
+      <button onClick={() => setGuests(guests + 1)}>One more</button>
+    </>
+  )
+}
+```
+
+</details>
+
+<details>
+<summary><b>Python, in a terminal</b></summary>
+
+```python
+guests = 2
+while input("One more? (yes/no) ") == "yes":
+    guests += 1
+    print(guests, "guests")
+```
+
+</details>
+
+Those languages do far more than Takesie does, and millions of people have used them for years. Takesie is new and small on purpose. [The full comparison](docs/what-is-takesie.md#next-to-other-languages) says when to pick which.
 
 ## Everything remembers
 
@@ -39,7 +106,7 @@ Each use keeps its own values. [Seventeen parts come ready-made](docs/parts.md#r
 
 ## Your AI can learn it from one page
 
-There's one way to do each thing, and the whole language fits on [one page](docs/ai.md). Paste it into ChatGPT, Claude, Cursor or any other AI, then ask for the app you want. [How to set it up](docs/ai-setup.md).
+No AI has learned Takesie the way it has learned Python. That's fine, because there's one way to do each thing, and the whole language fits on [one page](docs/ai.md). Paste it into ChatGPT, Claude, Cursor or any other AI, then ask for the app you want. [How to set it up](docs/ai-setup.md).
 
 Mistakes say which line, what's wrong and how to fix it:
 
@@ -58,12 +125,12 @@ Did you mean score?
 
 ## Read more
 
+- [What is Takesie?](docs/what-is-takesie.md): the language, and how it compares
 - [Guide](docs/guide.md): learn it in about ten minutes
 - [Reference](docs/reference.md): look something up
 - [Screens and parts](docs/parts.md): everything that goes on a screen
 - [The language on one page](docs/ai.md): for your AI
-- [How it works](docs/how-it-works.md): what happens when a program runs
-- [Logos and pictures](brand/README.md): when to use which
+- [All the docs](docs/README.md)
 
 ## Where it stands
 
