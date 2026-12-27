@@ -1,0 +1,29 @@
+takesie 1
+// An artist page. Change the names, dates and links to yours.
+look "bright"
+
+songs = [
+  (name: "Slow Tide", length: "3:12"),
+  (name: "Paper Moon", length: "2:48"),
+  (name: "Northbound", length: "3:40"),
+]
+shows = [
+  (date: "Mar 6", place: "Harbour Hall", city: "Halifax"),
+  (date: "Mar 13", place: "The Garrison", city: "Toronto"),
+]
+tab = "Music"
+hearts = 128
+
+screen "Artist":
+  Hero "Juno Vale", "New single, Slow Tide, out now."
+  row:
+    link "Listen", "https://example.com/listen"
+    button "♥ $hearts" quiet: hearts + 1
+  Tabs tab, ["Music", "Shows", "About"]
+  if tab is "Music":
+    for song, i in songs: Track i, song.name length song.length
+  else if tab is "Shows":
+    for show in shows: TourDate show.date, show.place city show.city
+  else:
+    text "Juno Vale writes late-night pop by the lake. This is a made-up artist, so swap in your own words."
+    Fold "contact": link "Email", "mailto:hello@example.com"

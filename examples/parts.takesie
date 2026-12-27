@@ -1,0 +1,35 @@
+takesie 1
+// Make your own parts. Each use keeps its own values.
+part Counter(label, step = 1):
+  count = 0
+  row:
+    text "$label: $count" size 22 bold
+    button "+$step": count + step
+
+// An @ input is linked to a value outside, so the part can change it.
+part Mixer(name, @level):
+  card:
+    row:
+      heading name
+      button "Mute" quiet: level = 0
+    slider "Level", level, 0 to 10
+
+// inside is where the block given to a part goes.
+part Panel(name):
+  card:
+    heading name
+    inside
+
+drums = 7
+bass = 4
+
+screen "Parts":
+  title "Parts"
+  Counter "Likes"
+  Counter "Streams" step 100
+  Mixer "Drums", drums
+  Mixer "Bass", bass
+  Panel "Balance":
+    meter drums + bass, 20
+    text "$(drums + bass) of 20"
+  button "Undo": undo

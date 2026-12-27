@@ -1,0 +1,20 @@
+# Takesie
+
+> A small programming language for apps and sites, where every value remembers its past and everything can be undone. Files end in .takesie. It isn't like Python or JavaScript, so read the one-page guide before writing any.
+
+## Start here
+
+- [The whole language on one page](docs/ai.md): every rule, with working examples. Read this before writing Takesie.
+
+## Docs
+
+- [Guide](docs/guide.md): learn it step by step
+- [Reference](docs/reference.md): every rule and built-in command
+- [Screens and parts](docs/parts.md): everything that goes on a screen, and how to make your own parts
+- [AI setup](docs/ai-setup.md): where to put the guide for each tool
+
+## Optional
+
+- [How it works](docs/how-it-works.md)
+- [Roadmap](docs/roadmap.md): what it can't do yet
+- [Examples](examples)

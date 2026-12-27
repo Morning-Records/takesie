@@ -1,0 +1,18 @@
+takesie 1
+// No screen needed. say writes a line, and the answer shows as text.
+songs = [
+  (title: "Slow Tide", plays: 1200),
+  (title: "Paper Moon", plays: 860),
+  (title: "Northbound", plays: 2300),
+]
+
+best(list, count) = slice(list sorted by it.plays down, 1, count)
+
+say "Top songs"
+for song, i in best(songs, 2): say "$i. $(song.title), $(commas(song.plays)) plays"
+
+total = 0
+for song in songs: total + song.plays
+say "All together: $(commas(total))"
+say "The total went", history(total)
+say "Two changes ago it was $(total 2 ago)"

@@ -1,0 +1,49 @@
+takesie 1
+// The artist and music parts that come with Takesie. You don’t need to copy them: every program already has them.
+
+part Hero(name, line = "", photo = ""):
+  if photo is not "": image photo about name
+  title name size 56
+  if line is not "": text line size 20
+
+part Cover(title, by = "", art = "", link = ""):
+  column:
+    image art about title
+    text title bold
+    if by is not "": small by
+    if link is not "": link "Listen", link quiet
+
+part Track(number, title, length = "", link = ""):
+  row:
+    text number width 28
+    text title bold
+    if length is not "": small length
+    if link is not "": link "Play", link quiet
+
+part TourDate(date, place, city = "", tickets = ""):
+  row:
+    column:
+      text date bold
+      small "$place" if city is "" else "$place, $city"
+    if tickets is "": small "Soon"
+    else: link "Tickets", tickets
+  line
+
+part Countdown(name, date):
+  live days = daysUntil(date)
+  card:
+    if days > 1:
+      text days size 64 bold
+      text "days until $name"
+    else if days is 1: text "$name is out tomorrow" size 26 bold
+    else if days is 0: text "$name is out today" size 26 bold
+    else: text "$name is out now" size 26 bold
+
+part Quote(words, from = ""):
+  card:
+    text "“$words”" size 20
+    if from is not "": small from
+
+part Follow(places):
+  row wrap gap 8:
+    for address, name in places: link name, address quiet

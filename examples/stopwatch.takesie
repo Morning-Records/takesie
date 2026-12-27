@@ -1,0 +1,22 @@
+takesie 1
+// A stopwatch with laps. every runs a block again and again.
+look "dark"
+time = 0
+running = no
+laps = []
+
+every 0.1: if running: time + 0.1
+
+screen "Stopwatch":
+  text fixed(time, 1) size 96 bold align "center"
+  row align "center":
+    button "Stop" if running else "Start": running = not running
+    button "Lap" quiet: if running: laps + time
+    button "Reset" quiet:
+      running = no
+      time = 0
+      laps = []
+  for lap, i in laps:
+    row:
+      text "Lap $i"
+      text fixed(lap, 1) bold align "right"

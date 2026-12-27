@@ -1,0 +1,15 @@
+takesie 1
+// Book a table. Tap a few buttons, then drag Rewind.
+guests = 2
+seat = "Window"
+live total = guests * 40
+
+screen "Table":
+  title "Book a table"
+  row:
+    button "-" quiet: if guests > 1: guests - 1
+    text guests size 64 bold align "center"
+    button "+": guests + 1
+  choice "Seat", seat, ["Window", "Bar", "Patio"]
+  text "$guests at the $(lower(seat)), $(money(total))"
+  button "Undo" quiet: undo

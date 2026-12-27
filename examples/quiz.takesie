@@ -1,0 +1,33 @@
+takesie 1
+// A quiz with three screens. go moves between them.
+questions = [
+  (ask: "How many strings does a bass usually have?", choices: ["4", "5", "6"], answer: "4"),
+  (ask: "Which lake is Toronto on?", choices: ["Erie", "Huron", "Ontario"], answer: "Ontario"),
+  (ask: "What does BPM count?", choices: ["Bars", "Beats", "Breaks"], answer: "Beats"),
+]
+number = 1
+score = 0
+live question = questions.(number)
+
+choose(answer):
+  if answer is question.answer: score + 1
+  if number < questions.length: number + 1
+  else: go "Result"
+
+screen "Start":
+  title "Three quick questions"
+  button "Go": go "Quiz"
+
+screen "Quiz":
+  small "Question $number of $(questions.length)"
+  meter number - 1, questions.length
+  heading question.ask
+  for choice in question.choices: button choice quiet width 400: choose(choice)
+
+screen "Result":
+  title "You got $score out of $(questions.length)"
+  text "Perfect." if score is questions.length else "Not bad. Go again?"
+  button "Play again":
+    number = 1
+    score = 0
+    go "Start"

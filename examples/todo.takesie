@@ -1,0 +1,24 @@
+takesie 1
+// A to-do list that remembers itself between visits.
+keep todos = [(text: "Mix the new single", done: no), (text: "Book the studio", done: yes)]
+draft = ""
+live left = (todos where not it.done).length
+
+addTodo():
+  if trim(draft) is "": give
+  todos + (text: trim(draft), done: no)
+  draft = ""
+
+screen "To do":
+  title "$left left to do"
+  row:
+    field "New one", draft hint "What needs doing?"
+    button "Add": addTodo()
+  for todo in todos:
+    row:
+      toggle todo.text, todo.done
+      button "×" quiet: remove todo
+  if todos.length is 0: Empty "Nothing here. Enjoy it."
+  row:
+    button "Clear done" quiet: todos where not it.done
+    button "Undo" quiet: undo

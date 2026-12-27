@@ -1,0 +1,58 @@
+takesie 1
+// The everyday parts that come with Takesie. You don’t need to copy them: every program already has them.
+
+part Stepper(label, @amount, step = 1, least = 0, most = 1000000):
+  row:
+    text label
+    button "-" quiet: if amount - step >= least: amount - step
+    text amount bold align "center" width 56
+    button "+" quiet: if amount + step <= most: amount + step
+
+part Stat(value, label):
+  column gap 0:
+    text value size 32 bold
+    small label
+
+part Badge(words, color = "accent"):
+  text words size 14 bold background color
+
+part Tabs(@current, names):
+  row wrap gap 8:
+    for name in names:
+      if name is current: button name: current = name
+      else: button name quiet: current = name
+
+part Fold(label):
+  open = no
+  button "Hide $label" if open else "Show $label" quiet: open = not open
+  if open: inside
+
+part Confirm(label, question = "Are you sure?"):
+  asking = no
+  if asking:
+    text question bold
+    row:
+      button "Yes, $label":
+        asking = no
+        inside
+      button "No" quiet: asking = no
+  else:
+    button label quiet: asking = yes
+
+part Rating(label, @stars, most = 5):
+  column:
+    text label bold
+    row wrap gap 4:
+      for n in 1 to most:
+        button "★" if n <= stars else "☆" quiet: stars = n
+
+part TopBar(name):
+  row:
+    button "Back" quiet: go back
+    text name bold
+
+part Empty(words):
+  card: text words align "center"
+
+part UndoBar():
+  button "Undo" quiet: undo
