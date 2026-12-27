@@ -5,8 +5,10 @@ Takesie is a coding language for making apps and sites. This file has all of its
 In this file:
 
 - docs/ai.md
+- docs/checks-tests-dates.md
 - docs/spec.md
 - docs/parts.md
+- docs/websites.md
 - docs/reference.md
 - docs/ai-mistakes.md
 - docs/ai-examples.md
@@ -90,7 +92,7 @@ screen "Tasks":
     if fits(task):
       TaskRow task key task.id
       button "Remove" quiet: remove task
-  if tasks.length is 0: Empty "Nothing yet."
+  else: Empty "Nothing yet."
   row:
     button "Undo" quiet: undo
     button "Help" quiet: go "Help"
@@ -104,7 +106,7 @@ when left is 0: if tasks.length > 0: say "All done"
 
 ## Values
 
-Number `5` `2.5` `15%`, text `"hi"`, `yes`/`no`, list `["a", "b"]`, group `(name: "Juno", score: 0)`, empty group `(:)`, `nothing`. Read and change groups with a dot: `player.score + 1`, `player.(key)`. Setting a new name adds it. Reading a missing one is a mistake, so use `get(player, "level", 1)`. Assigning copies. Places can go deep: `board.(i) = "X"`, `polls.2.votes + 1`. Names in a group lose their capitals unless quoted: `("Slow Tide": 3)`.
+Number `5` `2.5` `15%`, text `"hi"`, `yes`/`no`, list `["a", "b"]`, group `(name: "Juno", score: 0)`, empty group `(:)`, `nothing`. Read and change groups with a dot: `player.score + 1`, `player.(key)`. Setting a new name adds it. Reading a missing one is a mistake, so use `get(player, "level", 1)`. Assigning copies. Places can go deep: `board.(i) = "X"`, `polls.2.votes + 1`. A name with spaces goes in quotes: `("Slow Tide": 3)`.
 
 Text works like a list of letters: `word.1`, `word.length`, `slice(word, 1, 3)`, `"slow tide" has "tide"`. `"\n"` in text starts a new line. A line can only break inside `( )` or `[ ]`.
 
@@ -133,12 +135,21 @@ if n > 5: say "big"
 else if n is 3: say "three"
 else: say "small"
 size = "big" if n > 5 else "small"
+if size is:                       // one value, a line for each choice
+  "small": say "S"
+  "big", "huge": say "L"
+  else: say "?"
+if n is:
+  1 to 5: say "low"
+  else: say "high"
 repeat 2: say size
 repeat 2 as round: say round
 for i in 1 to 10 by 5: say i
 for song, i in ["Slow Tide", "Ferry"]: say "$i. $song"
 while n > 0: n - 1
 ```
+
+`for ... else:` runs the `else` only when there was nothing to go through, so it's the way to show an empty list. (In Python it means something different.) `if x is:` takes values, commas and ranges, never `<` or `case`.
 
 `stop` leaves a loop, `skip` goes to the next round, `finish` ends the program, `wait 2` pauses.
 
@@ -191,16 +202,63 @@ screen "Home":
     button "$taps": taps + 1
 ```
 
+## Whole websites
+
+Every `screen` is a page with its own address. Use these when someone asks for a site with several pages.
+
+```takesie
+takesie 1
+site "Paper Boats" about "Songs for rainy days." picture "cover.jpg" icon "icon.png"
+font "Marker", "marker.woff2"
+look "dark" titles "Marker" width 1000
+
+songs = [(name: "Slow Tide", art: "slow.jpg"), (name: "Ferry", art: "ferry.jpg")]
+
+frame:                                 // on every page
+  top stays:
+    link "Paper Boats", "Home" quiet bold
+    menu:
+      link "Songs", "Songs"
+      link "Shop", "https://shop.example.com"
+  inside                               // the page goes here
+  bottom: small "© 2026 Paper Boats"
+
+screen "Home":                         // the first screen is /
+  section tall picture "cover.jpg":    // a band across the page
+    title "PAPER BOATS" fit
+    link "Hear the new one", address("Song", songs.first)
+  section background "soft":
+    row stack:                         // under each other on a phone
+      image "band.jpg" about "The band" shape "square"
+      column: text "Two people and a tape machine."
+
+screen "Songs":                        // /songs
+  page about "Every song so far"
+  title "Songs"
+  for song in songs: link song.name, address("Song", song) quiet
+
+screen "Song" for song in songs at "/songs/$(slug(song.name))":   // one page for each
+  page title song.name picture song.art
+  title song.name
+  image song.art about "Cover"
+```
+
+`site`, `font`, `frame` and `screen` go at the left edge. `page title about picture` goes straight inside a screen. Leave out `at` and a screen's address comes from its name. Link to a screen by name, to an item with `address("Song", song)`, or to a path like `"/privacy"`. A screen called `"Not found"` shows for wrong addresses.
+
+Pictures, fonts, audio and video can be `https://` addresses or names of the person's own files, like `"cover.jpg"`. Don't make up file names: use the ones they give you, or `image "" about "words"`, which draws a colored square.
+
+More options: `tall` `wide` `picture` (section), `stays` (top), `stack` (row, grid), `shape "square"`, `"wide"` or `"tall"` (image), `fit` (title), `only "phone"` or `only "computer"` (anything), `font` (words). In `look`: `titles`, `width 1000`, `still` for no movement.
+
 ## Built-in commands
 
 Numbers: `round(n, places)` `floor` `ceiling` `abs` `sqrt` `min` `max` `sum` `average` `sin` `cos` `pi` `random(1, 6)` `number(text, fallback)`. `7 mod 2` for what's left over, `2 ^ 8` for powers.
 Text: `text` `money(n)` `commas(n)` `fixed(n, 2)` `upper` `lower` `trim` `split(t, ",")` `join(list, ", ")` `replace(t, a, b)` `starts` `ends`.
-Lists: `length` `pick` `shuffle` `reverse` `unique` `slice(x, from, to)` `insert(list, x, place)` `position(list, x)` `copies(x, n)` (always a list) `keys(group)` `values(group)` `get(x, key, fallback)`.
+Lists: `length` `pick` `shuffle` `reverse` `unique` `slice(x, from, to)` `insert(list, x, place)` `position(list, x)` `copies(x, n)` (always a list) `keys(group)` `values(group)` `get(x, key, fallback)`. `slug("Slow Tide")` is `slow-tide`.
 Time: `date()` (a group with year, month, day, weekday, hour, minute, second, text) `daysUntil("2027-03-14")` `seconds()`. Also `kind(x)` and `ask("Question?")`.
 
 ## What it can't do yet
 
-Load data from the internet, send forms, sign people in, share data between visitors, use other files, or give each screen its own web address. There's no `import`, and no install command. If someone asks for one of these, say so and build what's possible.
+Load data from the internet, send forms, sign people in, share data between visitors, or split a program over several files. There's no `import`, and no install command. If someone asks for one of these, say so and build what's possible.
 
 ## Words you can't use as names
 
@@ -212,6 +270,115 @@ Give the person the whole program, not pieces. If they send back a message like 
 
 More, if you can open links: every rule, with the grammar, mistakes AIs make, requests and good answers.
 
+
+## Checks, forms, tests and dates
+
+Literal mistakes may be noted before you run, but dynamic mistakes still happen at run time. `try` and `oops` still handle errors.
+
+Use `form:` to group fields and a `submit` action. Field options: `required`, `email`, `valid condition`, `message "What to fix"`. A submit is disabled until the group's fields pass. These are local checks, not network forms.
+
+```takesie
+takesie 1
+address = ""
+done = no
+screen "Contact":
+  form:
+    field "Email", address required email
+    submit "Save": done = yes
+  if done: text "Saved"
+test "Contact":
+  fill "Email", "hello@example.com"
+  press "Save"
+  expect done is yes
+```
+
+Tests are at the left edge, run them from **Run tests** in the browser. Each starts a fresh copy. `press` and `fill` use exact labels on the current screen, and `expect` checks a yes-or-no expression on top-level values. Tests cannot run commands in checks or wait for timers yet.
+
+`date("2028-02-29")` makes a real calendar date; `today()` gets the current local day. Dates support whole-day addition, subtraction, comparison, sorting, undo and keep. Two dates subtracted give days. `date()` still gives the date-and-time group. Read `.year`, `.month`, `.day`, `.weekday`, `.text`. See checks, forms, tests and dates.
+
+============================================================
+FILE: docs/checks-tests-dates.md
+============================================================
+
+# Checks, forms, tests and dates
+
+Takesie checks names before code runs. It also points out definite mistakes in literal values, wrong numbers of inputs to built-in commands, and invalid literal screen options. These are notes, not a promise that every possible mistake can be found in advance. A value that changes may still cause an error at run time. A `try` and `oops` can handle those errors.
+
+## Forms
+
+A `form:` groups fields and submit buttons. A field can be `required`, checked as an `email`, or have a yes-or-no `valid` expression. A `message` replaces the error text. A `submit` runs its own block only when the fields in its form are valid.
+
+```takesie
+takesie 1
+address = ""
+name = ""
+saved = no
+
+screen "Join":
+  form:
+    field "Email", address required email
+    field "Name", name valid length(name) > 1 message "Enter a name"
+    submit "Save": saved = yes
+  if saved: text "Saved"
+test "Join":
+  fill "Email", "hello@example.com"
+  fill "Name", "Juno"
+  press "Save"
+  expect saved is yes
+```
+
+The checks follow the values, including when a value is taken back. A regular `button` does not wait for a valid form. These are local checks; they don't prove an email address belongs to a visitor, send data, or replace server-side validation.
+
+## Tests that press buttons
+
+Put a `test "name":` at the left edge of a program. It doesn't change what the app does normally. Each test runs in a fresh copy, without reading or changing saved visitor data. In the browser editor choose **Run tests**.
+
+- `press "One more"` taps the button or submit with that exact label.
+- `fill "Name", "Juno"` changes the field with that label. It also works with a toggle, slider or choice when the value fits.
+- `expect guests is 3` checks a top-level value or a simple expression. It must be yes to pass.
+
+```takesie
+takesie 1
+guests = 2
+screen "Table":
+  title "Book a table"
+  text "$guests guests"
+  button "One more": guests + 1
+  button "Undo": undo
+
+test "Add and take back":
+  press "One more"
+  expect guests is 3
+  press "Undo"
+  expect guests is 2
+```
+
+A mistake gives the failing test and line. Tests don't wait for timers or answer prompts yet. Use unique labels on the current screen. Expect checks can read top-level values, their fields and simple comparisons; running commands inside a check is not supported yet.
+
+## Real calendar dates
+
+`date("2028-02-29")` makes a calendar date, not text. Add or subtract a whole number of days. Subtract one date from another to get a number of days. Compare dates with `is`, `<` and `>`, and sort lists of dates. `today()` is the visitor's local calendar date. Dates have `.year`, `.month`, `.day`, `.weekday` and `.text`.
+
+```takesie
+takesie 1
+release = date("2028-02-28")
+release + 1
+say release, release 1 ago
+say date("2028-03-01") - release
+undo release
+say release
+```
+
+It prints:
+
+```text
+2028-02-29 2028-02-28
+1
+2028-02-28
+```
+
+Dates can be kept and undone like other values. `date()` with no inputs still gives the existing group with the current local date and time. `daysUntil` accepts either a date or date text. Calendar dates represent days, not instants or time zones.
+
 ============================================================
 FILE: docs/spec.md
 ============================================================
@@ -219,6 +386,23 @@ FILE: docs/spec.md
 # Takesie language spec
 
 Everything about Takesie 1, written to be exact. It's for AIs, for people who build tools, and for anyone who wants to settle a question. To learn the language, read the guide. For a short version, read the language on one page.
+
+- What it is
+- Files and lines
+- Words and symbols
+- Grammar
+- Values
+- Working things out
+- Names, and where they live
+- Statements
+- The past
+- Live values, when and every
+- Screens
+- Whole websites
+- Parts
+- Built-in commands
+- Limits
+- Not in the language
 
 ## What it is
 
@@ -266,10 +450,10 @@ block       = ":" ( simple { ";" simple } NEWLINE
                   | NEWLINE INDENT statement { statement } DEDENT ) ;
 
 statement   = simple | if | for | while | repeat | forever | try
-            | when | every | command | part | screen | piece ;
+            | when | every | command | part | screen | frame | piece | test ;
 
 simple      = assign | change | call | say | give | "stop" | "skip" | "finish"
-            | wait | fail | remove | undo | rewind | keep | live | go | look | "inside" ;
+            | wait | fail | remove | undo | rewind | keep | live | go | look | site | page | font | "inside" ;
 
 assign      = place "=" value ;
 change      = place operation ;                 (* score + 1, songs where ..., songs sorted *)
@@ -288,8 +472,10 @@ rewind      = "rewind" NAME ;
 go          = "go" ( value | "back" ) ;
 look        = "look" [ TEXT ] { option } ;
 
-if          = "if" value block { "else" "if" value block } [ "else" block ] ;
-for         = "for" NAME [ "," NAME ] "in" value block ;
+if          = "if" value block { "else" if } [ "else" block ]
+            | "if" range "is" ":" NEWLINE INDENT choiceArm { choiceArm } [ "else" block ] DEDENT ;
+choiceArm   = value { "," value } block ;
+for         = "for" NAME [ "," NAME ] "in" value block [ "else" block ] ;
 while       = "while" value block ;
 repeat      = "repeat" value [ "times" ] [ "as" NAME ] block ;
 forever     = "forever" block ;
@@ -302,7 +488,11 @@ part        = "part" NAME [ "(" [ inputs ] ")" ] block ;   (* left edge only *)
 inputs      = input { "," input } ;
 input       = [ "@" ] NAME [ "=" value ] ;       (* "@" in parts only, with no "=" *)
 
-screen      = "screen" TEXT block ;              (* left edge only *)
+screen      = "screen" TEXT [ "for" NAME "in" value ] [ "at" value ] block ;   (* left edge only *)
+frame       = "frame" block ;                   (* left edge only, once, with "inside" in it *)
+site        = "site" value { option } ;         (* left edge only, once *)
+page        = "page" { option } ;               (* straight inside a screen or a frame *)
+font        = "font" value "," value ;          (* left edge only *)
 piece       = NAME [ value { "," value } ] { option } [ block ] ;
 option      = NAME [ value ] ;
 
@@ -339,6 +529,7 @@ A line that begins with a name followed by `( )` and then `=` or `:` makes a com
 | Yes or no | `"yes or no"` | `true` and `false` mean the same |
 | List | `"list"` | in order, any kinds mixed |
 | Group | `"group"` | values by name, in the order they were added |
+| Date | `"date"` | an immutable calendar day |
 | Nothing | `"nothing"` | no value |
 | Command | `"command"` | your own and built-in ones. Can be passed around |
 
@@ -442,7 +633,7 @@ Slow Tide Northbound 3
 
 - Lists and text have numbered places from 1, and `first`, `last` and `length`. The letters of a text can be read this way but not changed.
 - Groups have names. Setting a new name adds it. Reading a missing one is a mistake, so use `get(group, "name", other)`. Use `length(group)` for how many it has.
-- **Names in a group lose their capitals** unless they're in quotes: `(Food: 1)` holds `food`, and `("Food": 1)` holds `Food`. Read a quoted one with quotes too, `menu."Food"`, or with a value, `menu.(tab)`. Use quotes when people will see the names, or when they have spaces.
+- **Names in a group keep how they were written** when they're shown: `keys((Food: 1))` is `["Food"]`. Reading minds no capitals, so `menu.food` works. A name in quotes, `("Hot food": 1)`, is exact: read it with `menu."Hot food"`, or with a value, `menu.(tab)`.
 - `x.name` is always the name written. `x.(name)` uses the value of `name`.
 
 ## Statements
@@ -453,8 +644,10 @@ Slow Tide Northbound 3
 | `x + 1`, `x * 2`, `list + item`, `list where ...` | works it out and puts the answer back in the first name on the line |
 | `say a, b` | shows a line, with a space between the values. On its own, an empty line |
 | `if a: ... else if b: ... else: ...` | runs the first block whose check is yes |
+| `if x is:` | works out x once, runs the first matching choice (values or number ranges), then an optional else |
 | `for x in y:` | goes through a list, group or text. With `for x, i in y:`, `i` is the position, or the name in a group |
 | `for x in y where test:` | only the items that fit. `x` works in the test, and so does `it` |
+| `for ... else:` | runs else only when no item runs the loop body |
 | `for i in 1 to 10 by 2:` | counts |
 | `repeat 3:`, `repeat 3 as n:` | runs a number of times |
 | `while test:`, `forever:` | runs while it's yes, or until `stop` |
@@ -507,32 +700,49 @@ A screen draws its pieces from top to bottom, and draws again when a value it sh
 
 | Piece | Inputs | Options of its own |
 |---|---|---|
-| `title` `heading` `text` `small` | a value | |
+| `title` `heading` `text` `small` | a value | `fit` on a title |
 | `button` | label, then a block that runs on a tap | `quiet` |
 | `link` | label, address or a screen's name | `quiet` |
-| `image` | address | `about` `round` |
-| `audio` `video` | address | `about` |
-| `field` | label, linked text or number | `hint` `lines` `secret` |
+| `image` | address or file name | `about` `round` `shape` |
+| `audio` `video` | address or file name | `about` |
+| `field` | label, linked text or number | `hint` `lines` `secret` `required` `email` `valid` `message` |
 | `toggle` | label, linked yes or no | |
 | `slider` | label, linked number, range | `step` |
 | `choice` | label, linked value, list | `menu` |
 | `meter` | how far, out of how many | |
-| `row` `column` `card` | a block of pieces | `gap`, and `wrap` on a row |
-| `grid` | a block of pieces | `gap` `across` |
+| `form` | a block of fields and gated submit actions | `gap` |
+| `row` `column` `card` | a block of pieces | `gap`, and `wrap` and `stack` on a row |
+| `grid` | a block of pieces | `gap` `across` `stack` |
+| `section` | a block of pieces | `gap` `wide` `tall` `picture` |
+| `top` `bottom` | a block of pieces | `gap` `wide`, and `stays` on `top` |
+| `menu` | a block of links | `gap` |
 | `line` `space` | nothing | |
 
-**Options for every piece:** `color` `background` `size` `bold` `align` `width`
+**Options for every piece:** `color` `background` `size` `bold` `align` `width` `font` `only`
 
 - Inputs have commas between them. Options come after, with no commas and no `=`: `text "Hi" size 40 color "coral" bold`.
-- `bold` `quiet` `round` `wrap` `secret` `menu` mean yes on their own, or take a yes or no: `bold no`, or `bold (n > 3)` with brackets.
+- `bold` `quiet` `round` `wrap` `secret` `menu` `fit` `wide` `tall` `stays` `stack` `still` mean yes on their own, or take a yes or no: `bold no`, or `bold (n > 3)` with brackets.
 - `color` and `background` take a color name, a code such as `"#ff6a4d"`, or `"accent"`, `"paper"`, `"ink"` or `"soft"`.
 - `align` takes `"left"`, `"center"` or `"right"`. `size`, `width` and `gap` take numbers.
 - A linked input has to be a name, or a place inside one: `field "Title", notes.(i).title`.
 - A `field` linked to a number stays a number. Letters typed into it are ignored, and an empty box counts as 0.
 - A `choice` with more than six options shows as a menu.
-- Links go to `https://`, `http://`, `mailto:` and `tel:` addresses. Media needs `https://`. YouTube and Vimeo page links work in `video`.
+- Links go to `https://`, `http://`, `mailto:` and `tel:` addresses. A path like `"/privacy"` works too. Media needs `https://`, or the name of your own file, like `"cover.jpg"`. YouTube and Vimeo page links work in `video`.
 
-**Looks:** `look "clean"`, `"dark"` or `"bright"`, then any of `accent`, `paper`, `ink`, `font` and `corners`. Fonts are `"plain"`, `"rounded"`, `"serif"` and `"mono"`.
+**Looks:** `look "clean"`, `"dark"` or `"bright"`, then any of `accent`, `paper`, `ink`, `font`, `titles`, `corners`, `width` and `still`. Fonts are `"plain"`, `"rounded"`, `"serif"` and `"mono"`.
+
+## Whole websites
+
+Make a whole website explains this with examples. The exact rules:
+
+- The first screen's address is `/`. Any other screen's is its name, in small letters with dashes. `at` replaces it. An address starts with `/` and holds letters, numbers, `-`, `_`, `.` and `/`.
+- `screen "Song" for song in songs:` makes one page for each item. Its address is the screen's, then the item's `slug`, `name` or `title`, or its place in the list. Two pages can't share an address.
+- `go` and `link` take a screen's name, or an address that starts with `/`. An address that isn't one of the program's own opens as a normal link.
+- `address("Song", song)` is the address of an item's page. `slug(text)` makes text safe for an address.
+- When an address has no page, the screen called `"Not found"` shows, or a plain message.
+- `site` takes `about`, `address`, `picture`, `icon` and `language`. `page` takes `title`, `about` and `picture`.
+- Values made straight inside a screen belong to that page, and for item pages to that one item. Values in the frame are kept from page to page.
+- A file name is letters, numbers, spaces, `-`, `_`, `.`, `(`, `)` and `/`, and ends in a kind of picture, sound, film or font. It can't leave the site's own folder.
 
 ## Parts
 
@@ -607,7 +817,8 @@ Ready-made parts work the same way. They are `Stepper` `Stat` `Badge` `Tabs` `Fo
 | Command | Gives | Example |
 |---|---|---|
 | `date()` | now, as a group: `year` `month` `day` `weekday` `hour` `minute` `second` `text` | `date().text` might be `2027-03-14` |
-| `daysUntil(date)` | whole days from today to a `"year-month-day"`. Below 0 if it's past | `daysUntil("2027-03-14")` might be `12` |
+| `date(text)`, `today()` | a calendar day | `date("2028-02-29")` |
+| `daysUntil(date)` | whole days from today to a day value or `"year-month-day"`. Below 0 if it's past | `daysUntil("2027-03-14")` might be `12` |
 | `seconds()` | seconds since the program started | `seconds()` might be `4.2` |
 | `kind(x)` | the name of its kind | `kind([])` is `list` |
 | `ask([question])` | waits for the person to type, and gives the text | `ask("Your name?")` might be `Juno` |
@@ -632,6 +843,18 @@ There's no `import`, classes, `null`, `return`, `print`, `let`, `+=`, `++`, `{ }
 
 What's planned is on the roadmap. Don't use it before it's there.
 
+
+## Tests and calendar dates
+
+```text
+test = "test" TEXT ":" NEWLINE INDENT testStep { testStep } DEDENT ;
+testStep = "press" value | "fill" value "," value | "expect" value ;
+```
+
+Tests belong at the left edge. They don't run as part of the normal program. A check expression reads top-level values, paths and comparisons and must produce yes. Each test gets its own isolated app. Forms group `field` pieces and `submit` actions; required, email and valid checks derive from the current field values, and a submit is disabled if any is invalid. This does not send data.
+
+Calendar dates are immutable day values. `date(text)` parses a valid ISO calendar day for years 0001 to 9999 and `today()` gives the local day. Their kind is `date`; their text is ISO year-month-day. Dates compare by day, add or subtract whole days and subtract dates to count days. They can be kept and undone. `date()` retains its date-and-time group behavior. See checks, forms, tests and dates.
+
 ============================================================
 FILE: docs/parts.md
 ============================================================
@@ -639,6 +862,11 @@ FILE: docs/parts.md
 # Screens and parts
 
 What can go on a screen, the parts that come ready-made, and how to make your own.
+
+- Built-in pieces
+- Options
+- Make your own parts
+- Ready-made parts
 
 ## Built-in pieces
 
@@ -654,10 +882,11 @@ What can go on a screen, the parts that come ready-made, and how to make your ow
 | `slider "Label", name, 0 to 10` | a slider |
 | `choice "Label", name, ["A", "B"]` | pick one of a list |
 | `meter 3, 10` | a bar that's 3 out of 10 full |
-| `image "https://..."` | a picture |
+| `image "https://..."` | a picture. Your own file works too, like `"cover.jpg"` |
 | `audio "https://..."`, `video "https://..."` | a player. Video takes YouTube and Vimeo links too |
 | `row:`, `column:`, `grid:`, `card:` | holds other pieces side by side, stacked, in a grid, or in a box |
 | `line`, `space` | a thin line, a gap |
+| `section:`, `top:`, `bottom:`, `menu:` | bands and menus, for whole websites |
 
 `field`, `toggle`, `slider` and `choice` are linked to a value. It has to be a name, or a place inside one, like `player.name`.
 
@@ -705,6 +934,11 @@ Options go at the end of the line, before the colon if there is one: `button "Sa
 | `gap` | `row`, `column`, `card`, `grid` | the space between |
 | `wrap` | `row` | on its own. Moves on to a new line when it's full |
 | `across` | `grid` | how many side by side |
+| `stack` | `row`, `grid` | on its own. Under each other on a phone |
+| `shape` | `image` | `"square"`, `"wide"` or `"tall"` |
+| `fit` | `title` | on its own. As big as the page allows |
+| `font` | everything | the name of a font |
+| `only` | everything | `"phone"` or `"computer"`, to show it on just one |
 | `key` | your own parts | something that tells each one apart |
 
 ## Make your own parts
@@ -809,7 +1043,7 @@ These come with the language and are written in it. Make a part with the same na
 | `TourDate date, place` | a show. Options: `city`, `tickets` |
 | `Countdown name, date` | days until a release |
 | `Quote words` | a review. Option: `from` |
-| `Follow places` | a row of links from a group. Put the names in quotes to keep their capitals |
+| `Follow places` | a row of links from a group |
 
 ```takesie
 takesie 1
@@ -819,16 +1053,226 @@ tab = "Music"
 screen "Juno Vale":
   Hero "Juno Vale" line "Late-night pop by the lake."
   Tabs tab, ["Music", "Shows"]
-  if tab is "Music":
-    Track 1, "Slow Tide" length "3:12"
-    Track 2, "Paper Moon" length "2:48"
-  else:
-    TourDate "Mar 6", "Harbour Hall" city "Halifax"
-    Stepper "Tickets", guests most 8
+  if tab is:
+    "Music":
+      Track 1, "Slow Tide" length "3:12"
+      Track 2, "Paper Moon" length "2:48"
+    "Shows":
+      TourDate "Mar 6", "Harbour Hall" city "Halifax"
+      Stepper "Tickets", guests most 8
   Countdown "Northbound", "2030-01-01"
   Fold "contact": link "Email", "mailto:hello@example.com" quiet
-  Follow ("Instagram": "https://instagram.com/example", "YouTube": "https://youtube.com/@example")
+  Follow (Instagram: "https://instagram.com/example", YouTube: "https://youtube.com/@example")
 ```
+
+
+## Forms that check themselves
+
+`form:` is a group of fields with one or more `submit "Label": ...` actions. Submit buttons are disabled when any field in that form is invalid. A field can have `required`, `email`, `valid condition` and `message "What to fix"`. These checks are local, and no data is sent automatically. See checks, forms, tests and dates.
+
+============================================================
+FILE: docs/websites.md
+============================================================
+
+# Make a whole website
+
+One program can be a whole site: several pages, each with its own address, a menu on all of them, and a page for every song, show or product in a list.
+
+Every screen is a page. Links between screens are ordinary links, so the Back button works, and people can share or save any page.
+
+- A small site
+- The site line
+- Addresses
+- A page for each item
+- What a page tells search engines
+- The frame: what's on every page
+- Sections, phones and computers
+- Your own pictures and fonts
+- Movement
+- Put it online
+
+## A small site
+
+```takesie
+takesie 1
+site "Paper Boats" about "Songs for rainy days."
+look "dark" accent "coral"
+
+frame:
+  top stays:
+    link "Paper Boats", "Home" quiet bold
+    menu:
+      link "Shows", "Shows"
+      link "About", "About"
+  inside
+  bottom: small "© 2026 Paper Boats"
+
+screen "Home":
+  title "PAPER BOATS" fit
+  link "See the shows", "Shows"
+
+screen "Shows":
+  title "Shows"
+  text "Toronto, March 14"
+
+screen "About":
+  title "About"
+  text "Two people and a tape machine."
+```
+
+This makes three pages: `/`, `/shows` and `/about`.
+
+## The site line
+
+`site "Paper Boats"` names the whole site. It goes at the left edge, near the top. These options are all up to you:
+
+| Option | What it's for |
+|---|---|
+| `about "..."` | one sentence about the site, for search engines and shared links |
+| `address "https://..."` | where it will live. Needed for share pictures and for the list of pages that search engines read |
+| `picture "cover.jpg"` | the picture shown when someone shares a link |
+| `icon "icon.png"` | the small picture in a browser tab and on a home screen |
+| `language "fr"` | the language it's written in. English when you leave it out |
+
+## Addresses
+
+The first screen is `/`. The others get an address from their name, so `screen "About us":` is `/about-us`. To pick one yourself, use `at`:
+
+```takesie
+takesie 1
+screen "Home": link "Meet us", "About us"
+screen "About us" at "/about": title "About us"
+```
+
+Link with the screen's name, like `link "Meet us", "About us"`. An address works too: `link "Privacy", "/privacy"`. It can point to a page beside your site that Takesie didn't make.
+
+A screen called `"Not found"` is shown when someone opens an address that isn't there. Without one, Takesie shows a plain message.
+
+## A page for each item
+
+`for ... in ...` after a screen's name makes one page for every item in a list.
+
+```takesie
+takesie 1
+songs = [
+  (name: "Slow Tide", year: 2026),
+  (name: "Ferry Lights", year: 2025)
+]
+
+screen "Songs":
+  title "Songs"
+  for song in songs: link song.name, address("Song", song) quiet
+
+screen "Song" for song in songs at "/songs/$(slug(song.name))":
+  title song.name
+  text "Out since $(song.year)"
+  link "All songs", "Songs"
+```
+
+This makes `/`, `/songs/slow-tide` and `/songs/ferry-lights`. Add a song to the list and its page is there.
+
+- `address("Song", song)` gives the address of an item's page, for a link.
+- `slug("Slow Tide")` gives `slow-tide`: small letters and dashes, safe in an address.
+- Without `at`, the address comes from the screen's name and the item's `slug`, `name` or `title`.
+- A value made straight inside the screen, like `plays = 0`, belongs to that one item's page.
+
+## What a page tells search engines
+
+`page` goes straight inside a screen. It sets the page's title, a sentence about it, and the picture for shared links.
+
+```takesie
+takesie 1
+site "Paper Boats"
+screen "Home": title "Paper Boats"
+screen "Shows":
+  page title "Shows in 2026" about "Every date this spring." picture "stage.jpg"
+  title "Shows"
+```
+
+A page without a `page` line uses its screen's name. The name of the site is added by itself.
+
+When you save a website, every page is written out as plain HTML. Search engines can read all of the words without running anything.
+
+## The frame: what's on every page
+
+`frame:` holds what every page shares. `inside` marks where the page goes. A site has one frame.
+
+- `top:` is the bar at the top. `top stays:` keeps it there while people scroll.
+- `menu:` holds links. On a phone a long menu folds up behind a button. The link to the page you're on is marked.
+- `bottom:` is the bar at the end of the page.
+
+Values made in the frame stay the same from page to page.
+
+## Sections, phones and computers
+
+`section:` is a band across the whole width of the page. The things in it stay in the middle.
+
+```takesie
+takesie 1
+look "clean" width 1000
+
+screen "Home":
+  section tall picture "boat.jpg":
+    title "PAPER BOATS" fit
+    text "Songs for rainy days."
+  section background "soft":
+    row stack:
+      image "band.jpg" about "The band on a pier" shape "square"
+      column:
+        heading "Who we are"
+        text "Two people and a tape machine."
+  section:
+    grid across 4 stack:
+      for n in 1 to 4: image "" about "Cover $n" shape "square"
+    small "Turn your phone sideways to see more." only "phone"
+```
+
+| Write | On | What it does |
+|---|---|---|
+| `tall` | `section` | at least most of the height of the window |
+| `wide` | `section`, `top`, `bottom` | the things in it use the whole width too |
+| `picture "..."` | `section` | a picture behind it |
+| `stack` | `row`, `grid` | side by side on a computer, under each other on a phone. A grid keeps two side by side |
+| `only "phone"`, `only "computer"` | anything | shows it on one of them |
+| `shape "square"`, `"wide"`, `"tall"` | `image` | cuts the picture to that shape |
+| `fit` | `title` | makes the words as big as the page allows, on one line |
+| `width 1000` | `look` | how wide a page can get |
+
+## Your own pictures and fonts
+
+Use a file by its name. On the Takesie website, add it with **Pictures and fonts**. In a finished site, it sits in the folder called `files`.
+
+```takesie
+takesie 1
+font "Marker", "marker.woff2"
+look "bright" titles "Marker"
+
+screen "Home":
+  title "Hello"
+  image "cover.jpg" about "A paper boat on a lake"
+```
+
+`font "Name", "file"` adds a font. Then use the name: `titles` in `look` is for titles and headings, `font` in `look` is for everything, and `font` on one piece is for that piece.
+
+Use fonts you're allowed to put on a website. Some licenses don't let you.
+
+## Movement
+
+Apps move by themselves: buttons give a little, screens slide, list items glide to their new place, and undo plays backwards. A tap never waits for it.
+
+`look "dark" still` turns it off. It's also off for people who asked their phone or computer for less movement.
+
+## Put it online
+
+On the Takesie website, choose **Save as a website**. You get one zip with every page, your pictures and fonts, a page for wrong addresses, and a list of pages for search engines.
+
+**Cloudflare Pages:** sign in, open Workers & Pages, create an application, choose Pages, then drag and drop the zip.
+
+**Netlify:** open app.netlify.com/drop, sign in, and drop the zip there.
+
+**Anywhere else:** unzip it, and upload everything inside. It's plain files, so nothing has to run on the server.
+
+A site can't do these things yet: send forms, load data from the internet, or sign people in. The roadmap has what's next.
 
 ============================================================
 FILE: docs/reference.md
@@ -837,6 +1281,25 @@ FILE: docs/reference.md
 # Language reference
 
 Everything the language can do, in one place. New here? Start with the guide. Need the grammar, or an example of each command? They're in the language spec.
+
+- The first line
+- Lines and blocks
+- Values
+- Changing values
+- The past
+- Sums and comparing
+- Lists
+- Groups
+- Text
+- Choosing and repeating
+- Commands of your own
+- Live values, when and every
+- Screens
+- Saving
+- When things go wrong
+- Built-in commands
+- Words you can't use as names
+- Limits
 
 ## The first line
 
@@ -1009,7 +1472,7 @@ remove song.mood
 for value, name in song: say "$name: $value"
 ```
 
-Names in a group come out in small letters. To keep capitals or spaces, put them in quotes: `("Slow Tide": 12)`, and read them with `votes."Slow Tide"` or `votes.(name)`.
+Names in a group are shown the way you wrote them, and capitals don't matter when you read them: `(TikTok: 5)` has `links.tiktok`. For names with spaces, use quotes: `("Slow Tide": 12)`, and read them with `votes."Slow Tide"` or `votes.(name)`. Names in quotes do mind capitals.
 
 Setting a name that isn't there adds it. Reading one that isn't there is a mistake. Use `get(song, "mood", "none")` when you're not sure. `a + b` joins two groups, and `b` wins where both have a name.
 
@@ -1051,8 +1514,37 @@ forever:
   say n
 ```
 
+When it all depends on one value, write `if` with `is:` and give each choice a line:
+
+```takesie
+takesie 1
+score = 7
+mood = "calm"
+if mood is:
+  "calm": say "Slow songs"
+  "loud", "wild": say "Fast songs"
+  else: say "Any songs"
+if score is:
+  0: say "Try again"
+  1 to 5: say "Good"
+  6 to 10:
+    say "Great"
+    say "Really"
+```
+
+The value is worked out once. The first choice that fits runs, and `else` is for anything that's left. A line can hold several choices with commas between them, or a range of numbers.
+
+An `else` after a `for` runs when there was nothing to go through:
+
+```takesie
+takesie 1
+songs = [(name: "Ferry", plays: 40)]
+for song in songs where it.plays > 100: say song.name
+else: say "Nothing that popular yet"
+```
+
 - `stop` leaves the loop, and `skip` jumps to the next round.
-- `for x in list where it > 2:` only goes through the items that fit.
+- `for x in list where it > 2:` only goes through the items that fit. If none fit, its `else` runs. After a `stop` it doesn't.
 - Changing an item inside `for` changes the list, and `remove item` takes it out. This works when you loop over a name, or a place inside one. It doesn't work on a list made on the spot.
 - `finish` ends the whole program.
 - `wait 2` pauses for two seconds. The rest of the app keeps working.
@@ -1194,9 +1686,10 @@ A mistake outside `try` stops that tap or that program, and says which line it's
 | Command | Gives |
 |---|---|
 | `date()` | a group with `year`, `month`, `day`, `weekday`, `hour`, `minute`, `second` and `text` |
-| `daysUntil("2027-03-14")` | whole days from today, below 0 if it's past |
+| `date("2028-02-29")`, `today()` | a calendar date |
+| `daysUntil("2027-03-14")` | whole days from today, below 0 if it's past; also accepts a date value |
 | `seconds()` | seconds since the program started |
-| `kind(x)` | `"number"`, `"text"`, `"yes or no"`, `"list"`, `"group"`, `"command"` or `"nothing"` |
+| `kind(x)` | `"number"`, `"text"`, `"yes or no"`, `"list"`, `"group"`, `"date"`, `"command"` or `"nothing"` |
 | `ask("Your name?")` | what the person types |
 
 ## Words you can't use as names
@@ -1216,6 +1709,13 @@ Other words, like `count`, `text` or `list`, are fine as names.
 
 Going past a limit is an ordinary mistake with a clear message. A loop that never ends doesn't freeze the page, and the app can always be stopped.
 
+
+## Checks, tests and forms
+
+The checker makes notes about definite literal mistakes and wrong inputs to built-in commands. A changing value can still cause a runtime error. See checks, forms, tests and dates for working samples.
+
+A calendar date is made with `date("2028-02-29")`; `today()` returns the current local calendar day. Dates compare and sort by day, and can be kept or undone. Add or subtract a whole number of days; subtract two dates for the number of days between them. `date()` still gives the existing date-and-time group. `daysUntil` takes a date or its text.
+
 ============================================================
 FILE: docs/ai-mistakes.md
 ============================================================
@@ -1225,6 +1725,25 @@ FILE: docs/ai-mistakes.md
 For an AI that writes Takesie, and for people reading what it wrote. AIs know Python and JavaScript very well, so they slip into them. Each one here has the wrong version, the message it gives, and the right version.
 
 Read the language on one page first.
+
+- Leaving out the first line
+- Adding with `+=` as in Python
+- Using `=` to compare
+- Checking a value as if it were yes or no
+- Joining text and a number with `+` signs
+- Counting from 0
+- Writing `return` or `print`
+- Making a list with round brackets
+- Commas or `=` in options
+- Changing a value while the screen draws
+- Linking a field to text in quotes
+- Changing a `live` value
+- Making a name in a block and using it outside
+- Naming the inputs of a command
+- Breaking a line outside brackets
+- Things that run but aren't what you meant
+- Things that don't exist
+- Before you answer
 
 ## Leaving out the first line
 
@@ -1684,7 +2203,7 @@ These give no message, so watch for them.
 - **`songs where it.plays > 5` on a line of its own changes `songs`.** To only look, use it in a value: `popular = songs where it.plays > 5`, or loop with `for song in songs where song.plays > 5:`.
 - **`copies("-", 3)` is a list.** For one text write `join(copies("-", 3), "")`.
 - **`"a" is "A"` is no,** but `"Apple" has "app"` is yes. `is` minds capitals, `has` doesn't.
-- **`(Food: 1)` holds the name `food`.** Names in a group lose their capitals. When people will see them, use quotes: `("Food": 1)`.
+- **Names with spaces need quotes in a group:** `("Hot food": 1)`, and `menu."Hot food"` to read it.
 - **A part that keeps values of its own in a `for` needs a `key`** when items can move or be removed. Without one, the values stay with the position.
 - **A field linked to `0` only takes numbers.** For words, start with `""`.
 
@@ -1697,7 +2216,6 @@ Don't write these, and tell the person when they ask for one. The roadmap has wh
 - forms that send, email, sign-in, accounts, databases, payments
 - data shared between visitors. `keep` is only on one device
 - HTML, CSS or JavaScript inside a program
-- a web address for each screen
 - animations, tables, drag and drop, pop-ups, keyboard shortcuts
 - an install command, a package or a command line tool for people to use
 
@@ -1718,6 +2236,20 @@ FILE: docs/ai-examples.md
 # From a request to a program
 
 What someone might ask, and a good answer in Takesie. It's for AIs to learn the style from, and for people to see what to ask for. Every program is whole and runs.
+
+- "Make me a tip calculator"
+- "A to-do list that saves"
+- "A quiz about my band"
+- "A countdown to my release"
+- "Something to split chores"
+- "A dice roller for game night"
+- "A budget tracker"
+- "A menu for my café"
+- "A breathing exercise"
+- "Work out what I need on the final exam"
+- "A login page"
+- "Sort these numbers without using sorted"
+- What makes these good answers
 
 ## "Make me a tip calculator"
 
@@ -1908,7 +2440,7 @@ screen "Menu":
   link "Call us", "tel:+15555550100"
 ```
 
-**Why like this:** the tabs come from the menu itself, so a new section shows up by itself. `menu.(tab)` uses the value of `tab` as the name. The names are in quotes because plain names in a group lose their capitals.
+**Why like this:** the tabs come from the menu itself, so a new section shows up by itself. `menu.(tab)` uses the value of `tab` as the name.
 
 ## "A breathing exercise"
 
@@ -2040,6 +2572,72 @@ Did you mean score?
 Many mistakes are found before anything runs: names it doesn't know, blocks that don't line up, options that don't exist. Others, such as dividing by zero, only show when that line runs. When a mistake happens after a tap, that tap stops and the rest of the app keeps working.
 
 **Using an AI?** Copy the whole message back to it. It has everything the AI needs.
+
+**Starting**
+
+- The first line is missing
+- A line starts with a word from another language
+- A line starts with text or a number
+
+**Blocks and spaces**
+
+- The colon is missing
+- Nothing is pushed in
+- A line is pushed in too far
+- A line lines up with nothing
+
+**Names**
+
+- A name it doesn't know
+- A name used before it has a value
+- A name that only lives in a block
+- One of the language's own words as a name
+
+**Text and numbers**
+
+- The quotes never close
+- Single quotes
+- Adding text and a number
+- Text that looks like a number
+- A comma in a big number
+- Dividing by zero
+
+**Checks and changes**
+
+- `=` in a check
+- A check that isn't yes or no
+- A check with nothing to do
+- Adding with `+=` as in Python
+- Changing a live value
+
+**Lists and groups**
+
+- An item that isn't there
+- A name a group doesn't have
+- Round brackets for a list
+- Going through a number
+
+**Commands**
+
+- The wrong number of inputs
+- A command that gives nothing
+- A command that never stops
+
+**Screens and parts**
+
+- Changing a value while drawing
+- `say` on a screen
+- A piece outside a screen
+- A button with nothing to do
+- A field without a value
+- An option it doesn't have
+- A screen that isn't there
+- A part that's missing an input
+
+**And more**
+
+- Handle a mistake yourself
+- It runs, but it does the wrong thing
 
 ## The first line is missing
 
@@ -2802,6 +3400,14 @@ FILE: docs/what-is-takesie.md
 
 Takesie is a coding language. You write instructions in a text file, and they turn into an app or a site that people can use. HTML, Python and JavaScript are coding languages too, and Takesie has the same things that make them languages: its own words, its own grammar, and its own rules for what a program means.
 
+- What you can make
+- What a program looks like
+- What makes it a language
+- What's different about it
+- Next to other languages
+- The same app in each one
+- When to pick something else
+
 ## What you can make
 
 Small apps and one-page sites that run in a web browser, on a phone or a computer. For example a to-do list, a tip calculator, a quiz, a stopwatch, a booking page that adds up the price, or an artist page with songs and shows. There are whole programs to read and change.
@@ -2991,6 +3597,18 @@ FILE: docs/first-steps.md
 # First steps: your first code
 
 This page is for someone who has never written code. You don't need to know any maths.
+
+- What code is
+- 1. Make the computer say something
+- 2. Give something a name
+- 3. Change it
+- 4. Take it back
+- 5. Make a mistake on purpose
+- 6. Make a decision
+- 7. Do something many times
+- 8. Make a screen
+- 9. Make it do something
+- What next
 
 ## What code is
 
@@ -3441,6 +4059,34 @@ screen "About":
   text "We make songs by the lake."
 ```
 
+## A whole website
+
+Every screen is also a page with its own address. `frame` holds what's on all of them, and `inside` marks where the page goes. `for` makes a page for each item in a list. There's more in make a whole website.
+
+```takesie
+takesie 1
+site "Paper Boats"
+songs = [(name: "Slow Tide"), (name: "Ferry Lights")]
+
+frame:
+  top stays:
+    link "Paper Boats", "Home" quiet bold
+    menu: link "Songs", "Songs"
+  inside
+
+screen "Home":
+  title "PAPER BOATS" fit
+  text "Songs for rainy days."
+
+screen "Songs":
+  title "Songs"
+  for song in songs: link song.name, address("Song", song) quiet
+
+screen "Song" for song in songs:
+  title song.name
+  image "" about song.name shape "square"
+```
+
 ## When things go wrong
 
 `try` runs a block, and `oops` says what to do if it fails. `fail` makes a problem of your own.
@@ -3482,6 +4128,14 @@ FILE: docs/build-an-app.md
 You're playing a 30-minute set, and you want to know whether your songs fit. This page builds an app for that in seven steps. Each step is a whole program that runs, so you can stop anywhere.
 
 New to code? Do first steps before this.
+
+- 1. A list on a screen
+- 2. Add up the time
+- 3. Add a song
+- 4. Remove, and take it back
+- 5. Say whether it fits
+- 6. Change the order
+- 7. Save it and dress it up
 
 ## 1. A list on a screen
 
@@ -3701,6 +4355,15 @@ FILE: docs/build-an-artist-page.md
 
 A page for an artist: a name, songs, shows, a countdown and links. It uses ready-made parts, so most of the work is filling in your own words. The artist here, Juno Vale, is made up.
 
+- 1. The name
+- 2. Songs
+- 3. Shows
+- 4. Tabs
+- 5. A video, a countdown and a quote
+- 6. Your colors
+- The whole page
+- Pictures, sound and links
+
 ## 1. The name
 
 ```takesie
@@ -3848,7 +4511,7 @@ screen "Artist":
 - **Always say what a picture shows**, with `about`: `image "https://example.com/cover.jpg" about "The Slow Tide cover"`. Screen readers read it out, and it shows if the picture doesn't load.
 - **Links** can go to a web page, an email address with `mailto:` or a phone number with `tel:`.
 
-**Capitals in a group:** names in a group come out in small letters, unless they're in quotes. That's why the last line says `"Instagram":` and not `Instagram:`.
+**Names in a group:** they're shown the way you wrote them. The quotes in the last line are only needed for names with spaces, so `Instagram:` works too.
 
 **What it can't do yet:** a mailing list form, or a separate address for each song. The roadmap has both. Until then, link to the sign-up page you already use.
 
@@ -3859,6 +4522,49 @@ FILE: docs/cookbook.md
 # Cookbook
 
 Short answers to "how do I...?". Every program here is whole and runs as it is, so you can start from one and change it.
+
+**Values and text**
+
+- Count something
+- Work out a percentage or a price
+- Show time as minutes and seconds
+- Check what someone typed
+- Turn text into a number
+- Join a list into a sentence
+
+**Lists**
+
+- Find something in a list
+- Filter with a search box
+- Sort a list
+- Edit an item
+- Remove an item, and ask first
+- Give each item its own number
+- Count how often each thing appears
+
+**Screens**
+
+- Show something only sometimes
+- Go to another screen
+- Show one item on its own screen
+- Make tabs
+- Put things side by side
+- Make a grid of pictures
+- Use the same piece twice
+
+**Undo and saving**
+
+- Add undo
+- Go back to the start
+- Show what changed
+- Remember things between visits
+
+**Time and chance**
+
+- Make a countdown timer
+- Count the days to a date
+- Say good morning
+- Roll dice or pick at random
 
 ## Count something
 
@@ -4366,6 +5072,11 @@ FILE: docs/from-python.md
 
 You'll recognize a lot: indenting shows blocks, and lines end with a colon. This page is the differences.
 
+- The same thing in both
+- What will surprise you
+- A program in both
+- What isn't there
+
 ## The same thing in both
 
 | Python | Takesie |
@@ -4494,6 +5205,12 @@ FILE: docs/from-html.md
 
 HTML says what's on a page, CSS says how it looks, and JavaScript says what it does. Takesie does all three in one file, with its own words. You don't write tags, and nothing needs closing.
 
+- The same page in both
+- Tags and pieces
+- Styles and options
+- What you can do now that HTML can't
+- What HTML does that Takesie doesn't
+
 ## The same page in both
 
 HTML and CSS:
@@ -4609,6 +5326,12 @@ FILE: docs/from-react.md
 # Coming from React and JavaScript
 
 A Takesie screen works a lot like a React one: you say what it should look like for the values you have, and it updates when they change. There are no hooks and there's no build step.
+
+- React and Takesie
+- JavaScript and Takesie
+- A component in both
+- How it behaves
+- What isn't there
 
 ## React and Takesie
 
@@ -4945,6 +5668,24 @@ FILE: docs/faq.md
 
 # Questions and answers
 
+- Is Takesie a real coding language?
+- Is it like HTML?
+- Is it easier than Python?
+- Do I need to know how to code?
+- Where do I write it?
+- Can I download or install it?
+- Can my AI write it?
+- What can I make?
+- What can't it do?
+- How does undo work?
+- Where does saved data go?
+- Does it work on phones?
+- Can I mix in HTML, CSS or JavaScript?
+- Why does counting start at 1?
+- Is it ready for real work?
+- Can I copy or reuse it?
+- Who makes it?
+
 ## Is Takesie a real coding language?
 
 Yes. It has its own words, grammar and rules, with values, conditions, loops, commands and handling for mistakes. You can write any calculation in it, as well as apps. What is Takesie? goes through it.
@@ -4979,7 +5720,7 @@ Small apps and one-page sites: lists, calculators, quizzes, timers, planners, ar
 
 ## What can't it do?
 
-Not yet: sign people in, share data between visitors, send forms, load data from the internet, hold several pages with their own addresses, or make app store apps. The roadmap says what's planned.
+Not yet: sign people in, share data between visitors, send forms, load data from the internet, or make app store apps. The roadmap says what's planned.
 
 ## How does undo work?
 
@@ -5092,7 +5833,7 @@ FILE: docs/roadmap.md
 
 What's missing, in the order it's planned. Nothing here is promised by a date, and nothing here works yet.
 
-**Being built now:** the website, sites with several pages, saving a site as a folder of files, and movement.
+**Being built now:** the website, and forms.
 
 ## Before it's ready for real work
 
@@ -5107,19 +5848,14 @@ What's missing, in the order it's planned. Nothing here is promised by a date, a
 
 ## For real sites
 
-This is what a full site needs and Takesie doesn't have yet.
+Whole websites work: several pages with their own addresses, a page for each item, plain HTML for search engines, frames, menus, fonts, and a site as a folder. This is what's still missing.
 
-- [ ] An address for each screen, such as `/releases/slow-tide/`, that can be shared and opened directly
-- [ ] One page made for each item in a list, such as a page for every release
-- [ ] Every page as plain HTML, so search engines can read all of them
-- [ ] A title, description and share picture for each page, and data for search results
 - [ ] Forms that send to an address you already have, with a clear message when it doesn't work
-- [ ] More control of layout: full-width sections, side by side on a computer and stacked on a phone
-- [ ] Your own fonts
-- [ ] Menus, footers, and pop-ups
-- [ ] Movement, for people who haven't turned it off
-- [ ] Pictures in the right size for each screen
-- [ ] A site as a folder of files, with room for your own pictures
+- [ ] Data for search results, such as release dates and shows
+- [ ] Smaller copies of pictures for smaller screens
+- [ ] Pop-ups
+- [ ] Movement that starts when you scroll to something
+- [ ] Publishing with one tap, to an address of ours. It needs accounts and a way to deal with misuse, so it comes later
 
 ## For the language
 
@@ -5563,6 +6299,72 @@ screen "Set list":
     button "Add": addSong()
   slider "My slot, in minutes", slot, 5 to 90 step 5
   button "Undo" quiet: undo
+```
+
+============================================================
+FILE: examples/site.takesie
+============================================================
+
+```takesie
+takesie 1
+// A whole website: three pages, and one more for every song.
+site "Paper Boats" about "Songs for rainy days."
+look "dark" accent "coral" width 1000
+
+songs = [
+  (name: "Ferry Lights", year: 2026, about: "Written on the last boat home."),
+  (name: "Salt", year: 2026, about: "Two chords and a storm."),
+  (name: "Small Hours", year: 2025, about: "The first one we finished.")
+]
+shows = [
+  (city: "Toronto", day: "Mar 14"),
+  (city: "Montreal", day: "Mar 16")
+]
+
+frame:
+  top stays:
+    link "Paper Boats", "Home" quiet bold
+    menu:
+      link "Songs", "Songs"
+      link "Shows", "Shows"
+  inside
+  bottom: small "Paper Boats is a made-up band."
+
+screen "Home":
+  section tall:
+    title "PAPER BOATS" fit
+    text "Songs for rainy days."
+    link "Hear the new one", address("Song", songs.first)
+  section background "soft":
+    heading "New songs"
+    grid across 3 stack:
+      for song in songs:
+        card:
+          image "" about song.name shape "square"
+          link song.name, address("Song", song) quiet
+
+screen "Songs":
+  page about "Every song by Paper Boats"
+  title "Songs"
+  for song in songs:
+    link "$(song.name) ($(song.year))", address("Song", song) quiet
+
+// This one screen makes a page for each song, like /songs/ferry-lights
+screen "Song" for song in songs at "/songs/$(slug(song.name))":
+  page title song.name about song.about
+  image "" about song.name shape "square"
+  title song.name
+  text song.about
+  likes = 0
+  button "Like ($likes)": likes + 1
+  link "All songs", "Songs" quiet
+
+screen "Shows":
+  title "Shows"
+  for show in shows:
+    row:
+      text show.city bold
+      text show.day
 ```
 
 ============================================================

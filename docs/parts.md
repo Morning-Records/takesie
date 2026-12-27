@@ -21,10 +21,11 @@ What can go on a screen, the parts that come ready-made, and how to make your ow
 | `slider "Label", name, 0 to 10` | a slider |
 | `choice "Label", name, ["A", "B"]` | pick one of a list |
 | `meter 3, 10` | a bar that's 3 out of 10 full |
-| `image "https://..."` | a picture |
+| `image "https://..."` | a picture. Your own file works too, like `"cover.jpg"` |
 | `audio "https://..."`, `video "https://..."` | a player. Video takes YouTube and Vimeo links too |
 | `row:`, `column:`, `grid:`, `card:` | holds other pieces side by side, stacked, in a grid, or in a box |
 | `line`, `space` | a thin line, a gap |
+| `section:`, `top:`, `bottom:`, `menu:` | bands and menus, for [whole websites](websites.md) |
 
 `field`, `toggle`, `slider` and `choice` are linked to a value. It has to be a name, or a place inside one, like `player.name`.
 
@@ -72,6 +73,11 @@ Options go at the end of the line, before the colon if there is one: `button "Sa
 | `gap` | `row`, `column`, `card`, `grid` | the space between |
 | `wrap` | `row` | on its own. Moves on to a new line when it's full |
 | `across` | `grid` | how many side by side |
+| `stack` | `row`, `grid` | on its own. Under each other on a phone |
+| `shape` | `image` | `"square"`, `"wide"` or `"tall"` |
+| `fit` | `title` | on its own. As big as the page allows |
+| `font` | everything | the name of a font |
+| `only` | everything | `"phone"` or `"computer"`, to show it on just one |
 | `key` | your own parts | something that tells each one apart |
 
 ## Make your own parts
@@ -176,7 +182,7 @@ These come with the language and are [written in it](../parts). Make a part with
 | `TourDate date, place` | a show. Options: `city`, `tickets` |
 | `Countdown name, date` | days until a release |
 | `Quote words` | a review. Option: `from` |
-| `Follow places` | a row of links from a group. Put the names in quotes to keep their capitals |
+| `Follow places` | a row of links from a group |
 
 ```takesie
 takesie 1
@@ -186,13 +192,19 @@ tab = "Music"
 screen "Juno Vale":
   Hero "Juno Vale" line "Late-night pop by the lake."
   Tabs tab, ["Music", "Shows"]
-  if tab is "Music":
-    Track 1, "Slow Tide" length "3:12"
-    Track 2, "Paper Moon" length "2:48"
-  else:
-    TourDate "Mar 6", "Harbour Hall" city "Halifax"
-    Stepper "Tickets", guests most 8
+  if tab is:
+    "Music":
+      Track 1, "Slow Tide" length "3:12"
+      Track 2, "Paper Moon" length "2:48"
+    "Shows":
+      TourDate "Mar 6", "Harbour Hall" city "Halifax"
+      Stepper "Tickets", guests most 8
   Countdown "Northbound", "2030-01-01"
   Fold "contact": link "Email", "mailto:hello@example.com" quiet
-  Follow ("Instagram": "https://instagram.com/example", "YouTube": "https://youtube.com/@example")
+  Follow (Instagram: "https://instagram.com/example", YouTube: "https://youtube.com/@example")
 ```
+
+
+## Forms that check themselves
+
+`form:` is a group of fields with one or more `submit "Label": ...` actions. Submit buttons are disabled when any field in that form is invalid. A field can have `required`, `email`, `valid condition` and `message "What to fix"`. These checks are local, and no data is sent automatically. See [checks, forms, tests and dates](checks-tests-dates.md).

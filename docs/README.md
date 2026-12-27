@@ -16,6 +16,7 @@ Takesie is a coding language for making apps and sites.
 
 **Get something done**
 
+- [Make a whole website](websites.md): several pages, menus, and a page for each item in a list
 - [Cookbook](cookbook.md): short answers to "how do I...?"
 - [Examples](../examples/README.md): whole programs to change
 - [When something goes wrong](errors.md): what each message means
@@ -41,3 +42,5 @@ Takesie is a coding language for making apps and sites.
 
 - [How it works](how-it-works.md): what happens when a program runs
 - [Roadmap](roadmap.md): what's missing, and what's next
+
+- [Checks, forms, tests and dates](checks-tests-dates.md): test a screen, validate fields, and work with calendar dates.

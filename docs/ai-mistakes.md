@@ -481,7 +481,7 @@ These give no message, so watch for them.
 - **`songs where it.plays > 5` on a line of its own changes `songs`.** To only look, use it in a value: `popular = songs where it.plays > 5`, or loop with `for song in songs where song.plays > 5:`.
 - **`copies("-", 3)` is a list.** For one text write `join(copies("-", 3), "")`.
 - **`"a" is "A"` is no,** but `"Apple" has "app"` is yes. `is` minds capitals, `has` doesn't.
-- **`(Food: 1)` holds the name `food`.** Names in a group lose their capitals. When people will see them, use quotes: `("Food": 1)`.
+- **Names with spaces need quotes in a group:** `("Hot food": 1)`, and `menu."Hot food"` to read it.
 - **A part that keeps values of its own in a `for` needs a `key`** when items can move or be removed. Without one, the values stay with the position.
 - **A field linked to `0` only takes numbers.** For words, start with `""`.
 
@@ -494,7 +494,6 @@ Don't write these, and tell the person when they ask for one. [The roadmap](road
 - forms that send, email, sign-in, accounts, databases, payments
 - data shared between visitors. `keep` is only on one device
 - HTML, CSS or JavaScript inside a program
-- a web address for each screen
 - animations, tables, drag and drop, pop-ups, keyboard shortcuts
 - an install command, a package or a command line tool for people to use
 

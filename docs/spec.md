@@ -13,6 +13,7 @@ Everything about Takesie 1, written to be exact. It's for AIs, for people who bu
 - [The past](#the-past)
 - [Live values, when and every](#live-values-when-and-every)
 - [Screens](#screens)
+- [Whole websites](#whole-websites)
 - [Parts](#parts)
 - [Built-in commands](#built-in-commands)
 - [Limits](#limits)
@@ -64,10 +65,10 @@ block       = ":" ( simple { ";" simple } NEWLINE
                   | NEWLINE INDENT statement { statement } DEDENT ) ;
 
 statement   = simple | if | for | while | repeat | forever | try
-            | when | every | command | part | screen | piece ;
+            | when | every | command | part | screen | frame | piece | test ;
 
 simple      = assign | change | call | say | give | "stop" | "skip" | "finish"
-            | wait | fail | remove | undo | rewind | keep | live | go | look | "inside" ;
+            | wait | fail | remove | undo | rewind | keep | live | go | look | site | page | font | "inside" ;
 
 assign      = place "=" value ;
 change      = place operation ;                 (* score + 1, songs where ..., songs sorted *)
@@ -86,8 +87,10 @@ rewind      = "rewind" NAME ;
 go          = "go" ( value | "back" ) ;
 look        = "look" [ TEXT ] { option } ;
 
-if          = "if" value block { "else" "if" value block } [ "else" block ] ;
-for         = "for" NAME [ "," NAME ] "in" value block ;
+if          = "if" value block { "else" if } [ "else" block ]
+            | "if" range "is" ":" NEWLINE INDENT choiceArm { choiceArm } [ "else" block ] DEDENT ;
+choiceArm   = value { "," value } block ;
+for         = "for" NAME [ "," NAME ] "in" value block [ "else" block ] ;
 while       = "while" value block ;
 repeat      = "repeat" value [ "times" ] [ "as" NAME ] block ;
 forever     = "forever" block ;
@@ -100,7 +103,11 @@ part        = "part" NAME [ "(" [ inputs ] ")" ] block ;   (* left edge only *)
 inputs      = input { "," input } ;
 input       = [ "@" ] NAME [ "=" value ] ;       (* "@" in parts only, with no "=" *)
 
-screen      = "screen" TEXT block ;              (* left edge only *)
+screen      = "screen" TEXT [ "for" NAME "in" value ] [ "at" value ] block ;   (* left edge only *)
+frame       = "frame" block ;                   (* left edge only, once, with "inside" in it *)
+site        = "site" value { option } ;         (* left edge only, once *)
+page        = "page" { option } ;               (* straight inside a screen or a frame *)
+font        = "font" value "," value ;          (* left edge only *)
 piece       = NAME [ value { "," value } ] { option } [ block ] ;
 option      = NAME [ value ] ;
 
@@ -137,6 +144,7 @@ A line that begins with a name followed by `( )` and then `=` or `:` makes a com
 | Yes or no | `"yes or no"` | `true` and `false` mean the same |
 | List | `"list"` | in order, any kinds mixed |
 | Group | `"group"` | values by name, in the order they were added |
+| Date | `"date"` | an immutable calendar day |
 | Nothing | `"nothing"` | no value |
 | Command | `"command"` | your own and built-in ones. Can be passed around |
 
@@ -240,7 +248,7 @@ Slow Tide Northbound 3
 
 - Lists and text have numbered places from 1, and `first`, `last` and `length`. The letters of a text can be read this way but not changed.
 - Groups have names. Setting a new name adds it. Reading a missing one is a mistake, so use `get(group, "name", other)`. Use `length(group)` for how many it has.
-- **Names in a group lose their capitals** unless they're in quotes: `(Food: 1)` holds `food`, and `("Food": 1)` holds `Food`. Read a quoted one with quotes too, `menu."Food"`, or with a value, `menu.(tab)`. Use quotes when people will see the names, or when they have spaces.
+- **Names in a group keep how they were written** when they're shown: `keys((Food: 1))` is `["Food"]`. Reading minds no capitals, so `menu.food` works. A name in quotes, `("Hot food": 1)`, is exact: read it with `menu."Hot food"`, or with a value, `menu.(tab)`.
 - `x.name` is always the name written. `x.(name)` uses the value of `name`.
 
 ## Statements
@@ -251,8 +259,10 @@ Slow Tide Northbound 3
 | `x + 1`, `x * 2`, `list + item`, `list where ...` | works it out and puts the answer back in the first name on the line |
 | `say a, b` | shows a line, with a space between the values. On its own, an empty line |
 | `if a: ... else if b: ... else: ...` | runs the first block whose check is yes |
+| `if x is:` | works out x once, runs the first matching choice (values or number ranges), then an optional else |
 | `for x in y:` | goes through a list, group or text. With `for x, i in y:`, `i` is the position, or the name in a group |
 | `for x in y where test:` | only the items that fit. `x` works in the test, and so does `it` |
+| `for ... else:` | runs else only when no item runs the loop body |
 | `for i in 1 to 10 by 2:` | counts |
 | `repeat 3:`, `repeat 3 as n:` | runs a number of times |
 | `while test:`, `forever:` | runs while it's yes, or until `stop` |
@@ -305,32 +315,49 @@ A screen draws its pieces from top to bottom, and draws again when a value it sh
 
 | Piece | Inputs | Options of its own |
 |---|---|---|
-| `title` `heading` `text` `small` | a value | |
+| `title` `heading` `text` `small` | a value | `fit` on a title |
 | `button` | label, then a block that runs on a tap | `quiet` |
 | `link` | label, address or a screen's name | `quiet` |
-| `image` | address | `about` `round` |
-| `audio` `video` | address | `about` |
-| `field` | label, linked text or number | `hint` `lines` `secret` |
+| `image` | address or file name | `about` `round` `shape` |
+| `audio` `video` | address or file name | `about` |
+| `field` | label, linked text or number | `hint` `lines` `secret` `required` `email` `valid` `message` |
 | `toggle` | label, linked yes or no | |
 | `slider` | label, linked number, range | `step` |
 | `choice` | label, linked value, list | `menu` |
 | `meter` | how far, out of how many | |
-| `row` `column` `card` | a block of pieces | `gap`, and `wrap` on a row |
-| `grid` | a block of pieces | `gap` `across` |
+| `form` | a block of fields and gated submit actions | `gap` |
+| `row` `column` `card` | a block of pieces | `gap`, and `wrap` and `stack` on a row |
+| `grid` | a block of pieces | `gap` `across` `stack` |
+| `section` | a block of pieces | `gap` `wide` `tall` `picture` |
+| `top` `bottom` | a block of pieces | `gap` `wide`, and `stays` on `top` |
+| `menu` | a block of links | `gap` |
 | `line` `space` | nothing | |
 
-**Options for every piece:** `color` `background` `size` `bold` `align` `width`
+**Options for every piece:** `color` `background` `size` `bold` `align` `width` `font` `only`
 
 - Inputs have commas between them. Options come after, with no commas and no `=`: `text "Hi" size 40 color "coral" bold`.
-- `bold` `quiet` `round` `wrap` `secret` `menu` mean yes on their own, or take a yes or no: `bold no`, or `bold (n > 3)` with brackets.
+- `bold` `quiet` `round` `wrap` `secret` `menu` `fit` `wide` `tall` `stays` `stack` `still` mean yes on their own, or take a yes or no: `bold no`, or `bold (n > 3)` with brackets.
 - `color` and `background` take a color name, a code such as `"#ff6a4d"`, or `"accent"`, `"paper"`, `"ink"` or `"soft"`.
 - `align` takes `"left"`, `"center"` or `"right"`. `size`, `width` and `gap` take numbers.
 - A linked input has to be a name, or a place inside one: `field "Title", notes.(i).title`.
 - A `field` linked to a number stays a number. Letters typed into it are ignored, and an empty box counts as 0.
 - A `choice` with more than six options shows as a menu.
-- Links go to `https://`, `http://`, `mailto:` and `tel:` addresses. Media needs `https://`. YouTube and Vimeo page links work in `video`.
+- Links go to `https://`, `http://`, `mailto:` and `tel:` addresses. A path like `"/privacy"` works too. Media needs `https://`, or the name of your own file, like `"cover.jpg"`. YouTube and Vimeo page links work in `video`.
 
-**Looks:** `look "clean"`, `"dark"` or `"bright"`, then any of `accent`, `paper`, `ink`, `font` and `corners`. Fonts are `"plain"`, `"rounded"`, `"serif"` and `"mono"`.
+**Looks:** `look "clean"`, `"dark"` or `"bright"`, then any of `accent`, `paper`, `ink`, `font`, `titles`, `corners`, `width` and `still`. Fonts are `"plain"`, `"rounded"`, `"serif"` and `"mono"`.
+
+## Whole websites
+
+[Make a whole website](websites.md) explains this with examples. The exact rules:
+
+- The first screen's address is `/`. Any other screen's is its name, in small letters with dashes. `at` replaces it. An address starts with `/` and holds letters, numbers, `-`, `_`, `.` and `/`.
+- `screen "Song" for song in songs:` makes one page for each item. Its address is the screen's, then the item's `slug`, `name` or `title`, or its place in the list. Two pages can't share an address.
+- `go` and `link` take a screen's name, or an address that starts with `/`. An address that isn't one of the program's own opens as a normal link.
+- `address("Song", song)` is the address of an item's page. `slug(text)` makes text safe for an address.
+- When an address has no page, the screen called `"Not found"` shows, or a plain message.
+- `site` takes `about`, `address`, `picture`, `icon` and `language`. `page` takes `title`, `about` and `picture`.
+- Values made straight inside a screen belong to that page, and for item pages to that one item. Values in the frame are kept from page to page.
+- A file name is letters, numbers, spaces, `-`, `_`, `.`, `(`, `)` and `/`, and ends in a kind of picture, sound, film or font. It can't leave the site's own folder.
 
 ## Parts
 
@@ -405,7 +432,8 @@ A screen draws its pieces from top to bottom, and draws again when a value it sh
 | Command | Gives | Example |
 |---|---|---|
 | `date()` | now, as a group: `year` `month` `day` `weekday` `hour` `minute` `second` `text` | `date().text` might be `2027-03-14` |
-| `daysUntil(date)` | whole days from today to a `"year-month-day"`. Below 0 if it's past | `daysUntil("2027-03-14")` might be `12` |
+| `date(text)`, `today()` | a calendar day | `date("2028-02-29")` |
+| `daysUntil(date)` | whole days from today to a day value or `"year-month-day"`. Below 0 if it's past | `daysUntil("2027-03-14")` might be `12` |
 | `seconds()` | seconds since the program started | `seconds()` might be `4.2` |
 | `kind(x)` | the name of its kind | `kind([])` is `list` |
 | `ask([question])` | waits for the person to type, and gives the text | `ask("Your name?")` might be `Juno` |
@@ -429,3 +457,15 @@ There's no `import`, classes, `null`, `return`, `print`, `let`, `+=`, `++`, `{ }
 `==` and `!=` are understood, and `is` and `is not` are the way to write them.
 
 [What's planned](roadmap.md) is on the roadmap. Don't use it before it's there.
+
+
+## Tests and calendar dates
+
+```text
+test = "test" TEXT ":" NEWLINE INDENT testStep { testStep } DEDENT ;
+testStep = "press" value | "fill" value "," value | "expect" value ;
+```
+
+Tests belong at the left edge. They don't run as part of the normal program. A check expression reads top-level values, paths and comparisons and must produce yes. Each test gets its own isolated app. Forms group `field` pieces and `submit` actions; required, email and valid checks derive from the current field values, and a submit is disabled if any is invalid. This does not send data.
+
+Calendar dates are immutable day values. `date(text)` parses a valid ISO calendar day for years 0001 to 9999 and `today()` gives the local day. Their kind is `date`; their text is ISO year-month-day. Dates compare by day, add or subtract whole days and subtract dates to count days. They can be kept and undone. `date()` retains its date-and-time group behavior. See [checks, forms, tests and dates](checks-tests-dates.md).

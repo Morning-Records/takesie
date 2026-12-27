@@ -192,7 +192,7 @@ remove song.mood
 for value, name in song: say "$name: $value"
 ```
 
-Names in a group come out in small letters. To keep capitals or spaces, put them in quotes: `("Slow Tide": 12)`, and read them with `votes."Slow Tide"` or `votes.(name)`.
+Names in a group are shown the way you wrote them, and capitals don't matter when you read them: `(TikTok: 5)` has `links.tiktok`. For names with spaces, use quotes: `("Slow Tide": 12)`, and read them with `votes."Slow Tide"` or `votes.(name)`. Names in quotes do mind capitals.
 
 Setting a name that isn't there adds it. Reading one that isn't there is a mistake. Use `get(song, "mood", "none")` when you're not sure. `a + b` joins two groups, and `b` wins where both have a name.
 
@@ -234,8 +234,37 @@ forever:
   say n
 ```
 
+When it all depends on one value, write `if` with `is:` and give each choice a line:
+
+```takesie
+takesie 1
+score = 7
+mood = "calm"
+if mood is:
+  "calm": say "Slow songs"
+  "loud", "wild": say "Fast songs"
+  else: say "Any songs"
+if score is:
+  0: say "Try again"
+  1 to 5: say "Good"
+  6 to 10:
+    say "Great"
+    say "Really"
+```
+
+The value is worked out once. The first choice that fits runs, and `else` is for anything that's left. A line can hold several choices with commas between them, or a range of numbers.
+
+An `else` after a `for` runs when there was nothing to go through:
+
+```takesie
+takesie 1
+songs = [(name: "Ferry", plays: 40)]
+for song in songs where it.plays > 100: say song.name
+else: say "Nothing that popular yet"
+```
+
 - `stop` leaves the loop, and `skip` jumps to the next round.
-- `for x in list where it > 2:` only goes through the items that fit.
+- `for x in list where it > 2:` only goes through the items that fit. If none fit, its `else` runs. After a `stop` it doesn't.
 - Changing an item inside `for` changes the list, and `remove item` takes it out. This works when you loop over a name, or a place inside one. It doesn't work on a list made on the spot.
 - `finish` ends the whole program.
 - `wait 2` pauses for two seconds. The rest of the app keeps working.
@@ -377,9 +406,10 @@ A mistake outside `try` stops that tap or that program, and says which line it's
 | Command | Gives |
 |---|---|
 | `date()` | a group with `year`, `month`, `day`, `weekday`, `hour`, `minute`, `second` and `text` |
-| `daysUntil("2027-03-14")` | whole days from today, below 0 if it's past |
+| `date("2028-02-29")`, `today()` | a calendar date |
+| `daysUntil("2027-03-14")` | whole days from today, below 0 if it's past; also accepts a date value |
 | `seconds()` | seconds since the program started |
-| `kind(x)` | `"number"`, `"text"`, `"yes or no"`, `"list"`, `"group"`, `"command"` or `"nothing"` |
+| `kind(x)` | `"number"`, `"text"`, `"yes or no"`, `"list"`, `"group"`, `"date"`, `"command"` or `"nothing"` |
 | `ask("Your name?")` | what the person types |
 
 ## Words you can't use as names
@@ -398,3 +428,10 @@ Other words, like `count`, `text` or `list`, are fine as names.
 | Pieces on one screen | 20,000 |
 
 Going past a limit is an ordinary mistake with a clear message. A loop that never ends doesn't freeze the page, and the app can always be stopped.
+
+
+## Checks, tests and forms
+
+The checker makes notes about definite literal mistakes and wrong inputs to built-in commands. A changing value can still cause a runtime error. See [checks, forms, tests and dates](checks-tests-dates.md) for working samples.
+
+A calendar date is made with `date("2028-02-29")`; `today()` returns the current local calendar day. Dates compare and sort by day, and can be kept or undone. Add or subtract a whole number of days; subtract two dates for the number of days between them. `date()` still gives the existing date-and-time group. `daysUntil` takes a date or its text.

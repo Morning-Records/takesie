@@ -11,6 +11,10 @@ Whole Takesie programs. Read one, then change it. Each starts with a note that s
 - [convert](convert.takesie): turn miles into kilometres, and any other length
 - [stopwatch](stopwatch.takesie): a stopwatch with laps
 
+**Whole websites**
+
+- [site](site.takesie): a band's site, with a page for every song
+
 **Music**
 
 - [artist](artist.takesie): an artist page with songs and shows

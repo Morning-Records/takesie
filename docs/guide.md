@@ -224,6 +224,34 @@ screen "About":
   text "We make songs by the lake."
 ```
 
+## A whole website
+
+Every screen is also a page with its own address. `frame` holds what's on all of them, and `inside` marks where the page goes. `for` makes a page for each item in a list. There's more in [make a whole website](websites.md).
+
+```takesie
+takesie 1
+site "Paper Boats"
+songs = [(name: "Slow Tide"), (name: "Ferry Lights")]
+
+frame:
+  top stays:
+    link "Paper Boats", "Home" quiet bold
+    menu: link "Songs", "Songs"
+  inside
+
+screen "Home":
+  title "PAPER BOATS" fit
+  text "Songs for rainy days."
+
+screen "Songs":
+  title "Songs"
+  for song in songs: link song.name, address("Song", song) quiet
+
+screen "Song" for song in songs:
+  title song.name
+  image "" about song.name shape "square"
+```
+
 ## When things go wrong
 
 `try` runs a block, and `oops` says what to do if it fails. `fail` makes a problem of your own.

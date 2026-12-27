@@ -1,0 +1,59 @@
+takesie 1
+// A whole website: three pages, and one more for every song.
+site "Paper Boats" about "Songs for rainy days."
+look "dark" accent "coral" width 1000
+
+songs = [
+  (name: "Ferry Lights", year: 2026, about: "Written on the last boat home."),
+  (name: "Salt", year: 2026, about: "Two chords and a storm."),
+  (name: "Small Hours", year: 2025, about: "The first one we finished.")
+]
+shows = [
+  (city: "Toronto", day: "Mar 14"),
+  (city: "Montreal", day: "Mar 16")
+]
+
+frame:
+  top stays:
+    link "Paper Boats", "Home" quiet bold
+    menu:
+      link "Songs", "Songs"
+      link "Shows", "Shows"
+  inside
+  bottom: small "Paper Boats is a made-up band."
+
+screen "Home":
+  section tall:
+    title "PAPER BOATS" fit
+    text "Songs for rainy days."
+    link "Hear the new one", address("Song", songs.first)
+  section background "soft":
+    heading "New songs"
+    grid across 3 stack:
+      for song in songs:
+        card:
+          image "" about song.name shape "square"
+          link song.name, address("Song", song) quiet
+
+screen "Songs":
+  page about "Every song by Paper Boats"
+  title "Songs"
+  for song in songs:
+    link "$(song.name) ($(song.year))", address("Song", song) quiet
+
+// This one screen makes a page for each song, like /songs/ferry-lights
+screen "Song" for song in songs at "/songs/$(slug(song.name))":
+  page title song.name about song.about
+  image "" about song.name shape "square"
+  title song.name
+  text song.about
+  likes = 0
+  button "Like ($likes)": likes + 1
+  link "All songs", "Songs" quiet
+
+screen "Shows":
+  title "Shows"
+  for show in shows:
+    row:
+      text show.city bold
+      text show.day

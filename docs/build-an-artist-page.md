@@ -158,6 +158,6 @@ screen "Artist":
 - **Always say what a picture shows**, with `about`: `image "https://example.com/cover.jpg" about "The Slow Tide cover"`. Screen readers read it out, and it shows if the picture doesn't load.
 - **Links** can go to a web page, an email address with `mailto:` or a phone number with `tel:`.
 
-**Capitals in a group:** names in a group come out in small letters, unless they're in quotes. That's why the last line says `"Instagram":` and not `Instagram:`.
+**Names in a group:** they're shown the way you wrote them. The quotes in the last line are only needed for names with spaces, so `Instagram:` works too.
 
 **What it can't do yet:** a mailing list form, or a separate address for each song. The [roadmap](roadmap.md) has both. Until then, link to the sign-up page you already use.

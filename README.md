@@ -1,16 +1,19 @@
-![Takesie. Build it. Break it. Take it back.](brand/header.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/logo-dark.svg">
+  <img src="brand/logo-light.svg" alt="Takesie" width="210">
+</picture>
 
-# Takesie is a coding language
+# Build it. Break it. Take it back.
 
-**You write code in it, the way you write Python or HTML, and it makes apps and sites.** Its files end in `.takesie`, and its big idea is that everything can be taken back.
+Takesie is a small programming language for making apps and websites. Every value remembers its past, so undo is part of the language.
 
-![Drawing: tapping a button takes a number from 2 to 5, then a Rewind bar brings it back to 2.](brand/demo.gif)
+**[Try Takesie →](https://takesie.dev/)** · [Learn the language](docs/guide.md) · [Examples](examples/README.md) · [Teach your AI](docs/ai.md)
 
-**[What is Takesie?](docs/what-is-takesie.md)** · **[First steps](docs/first-steps.md)** · **[Examples](examples/README.md)** · **[Use it with AI](docs/ai-setup.md)** · **[All the docs](docs/README.md)**
+> **Version 0.1 — early.** Takesie runs in your browser. It's still being built and isn't ready for important work.
 
-## What the code looks like
+![An illustration of taking a counter from 2 to 5, then rewinding to 2.](brand/demo.gif)
 
-This is a whole program. It makes a page with a number, a button that adds to it, and an undo button that works.
+## Write the entire app in one file
 
 ```takesie
 takesie 1
@@ -23,123 +26,76 @@ screen "Table":
   button "Undo": undo
 ```
 
-- `takesie 1` says which language this is, and which version.
-- `guests = 2` makes a value, called a variable in most languages.
-- `screen` holds what people see. Indenting shows what belongs to what, as in Python.
-- `guests + 1` changes the value when someone taps, and the screen updates by itself.
+The first line tells Takesie which language version to use. A colon opens a block; the indented lines are what belongs to it.
 
-## Is it like HTML, Python or JavaScript?
+Tap **One more**. The number changes. Tap **Undo**. The last tap is taken back, including every value it changed.
 
-It's the same kind of thing: a language with its own words and its own rules. Each one is made for something different.
+## A language with a memory
 
-- **HTML** says what's on a web page. On its own it can't count, choose or remember, so pages add CSS for the look and JavaScript for the behavior.
-- **Python** is for almost anything, such as data, AI, servers and scripts. It doesn't run in web pages by itself.
-- **JavaScript** is the main language browsers run. **React** is a library for it that builds screens out of components.
-- **Takesie** is only for apps and sites. What's on the page, how it looks and what it does are all in one language, and undo is built in.
+<img src="brand/rewind.png" alt="A value moves from 2, to 3, to 4, to 5, and undo brings it back to 4." width="600">
 
-Here's the same small thing in the others: a number, and a way to add one.
+| Write | What it does |
+| --- | --- |
+| `guests + 1` | Change a value |
+| `guests 1 ago` | Read its previous value |
+| `history(guests)` | Read the values it has been |
+| `undo` | Take back the last tap |
+| `rewind guests` | Take the value back to where it started |
 
-<details>
-<summary><b>HTML and JavaScript</b></summary>
+## Make your own parts
 
-```html
-<p id="guests">2 guests</p>
-<button id="more">One more</button>
+A part is a reusable piece of screen. Each use keeps its own values.
 
-<script>
-  let guests = 2
-  document.getElementById("more").onclick = () => {
-    guests += 1
-    document.getElementById("guests").textContent = guests + " guests"
-  }
-</script>
+```takesie
+takesie 1
+part Counter(label, step = 1):
+  count = 0
+  button "$label: $count": count + step
+
+screen "Home":
+  Counter "Likes"
+  Counter "Streams" step 100
 ```
 
-</details>
+<img src="brand/component.png" alt="A Counter part used twice, with separate values." width="600">
 
-<details>
-<summary><b>React</b></summary>
+[Read the parts guide →](docs/parts.md)
 
-```jsx
-import { useState } from "react"
+## Whole websites
 
-export default function Table() {
-  const [guests, setGuests] = useState(2)
-  return (
-    <>
-      <p>{guests} guests</p>
-      <button onClick={() => setGuests(guests + 1)}>One more</button>
-    </>
-  )
-}
-```
+Create screens with their own addresses, a shared frame and menus. Takesie exports a folder of files with plain HTML for search engines. Add your own fonts and pictures.
 
-</details>
+[Build a website →](docs/websites.md) · [Read the site example →](examples/site.takesie)
 
-<details>
-<summary><b>Python, in a terminal</b></summary>
+## Check it before it goes live
 
-```python
-guests = 2
-while input("One more? (yes/no) ") == "yes":
-    guests += 1
-    print(guests, "guests")
-```
+- Notes point out definite mistakes before code runs.
+- Tests press buttons, fill fields and check values.
+- Forms check their own fields before a submit action can run.
+- Calendar dates can be compared, changed, kept and undone.
 
-</details>
+[Read checks, forms, tests and dates →](docs/checks-tests-dates.md)
 
-Those languages do far more than Takesie does, and millions of people have used them for years. Takesie is new and small on purpose. [The full comparison](docs/what-is-takesie.md#next-to-other-languages) says when to pick which.
+## Learn Takesie
 
-## Everything remembers
+| Start here | What to read |
+| --- | --- |
+| Never coded before | [First steps](docs/first-steps.md) |
+| Already know a language | [Quick guide](docs/guide.md) · [From HTML](docs/from-html.md) · [From Python](docs/from-python.md) |
+| Build something | [Build an app](docs/build-an-app.md) · [Build an artist page](docs/build-an-artist-page.md) |
+| Look something up | [Reference](docs/reference.md) · [Language spec](docs/spec.md) · [Error guide](docs/errors.md) |
+| Browse ready-made programs | [Examples](examples/README.md) |
 
-Every value keeps its past. `undo` takes back a whole tap, however many values it changed. `guests 1 ago` looks back, and `history(guests)` shows the lot.
+## Use Takesie with your own AI
 
-## Make a part once, use it anywhere
+Give your AI the [one-page language guide](docs/ai.md), or the [complete reference in one file](llms-full.txt). Ask it for the app you want, then paste its Takesie program into the playground.
 
-![Drawing: a Counter part used twice, with 12 likes and 3 shares.](brand/component.png)
-
-Each use keeps its own values. [Seventeen parts come ready-made](docs/parts.md#ready-made-parts), with a set for artist and music pages, and you can [read how they're written](parts).
-
-## One word changes the look
-
-![Drawing: the same app in the clean, dark and bright looks.](brand/looks.png)
-
-## Your AI can learn it from one page
-
-No AI has learned Takesie the way it has learned Python. That's fine, because there's one way to do each thing, and the whole language fits on [one page](docs/ai.md). Paste it into ChatGPT, Claude, Cursor or any other AI, then ask for the app you want. [How to set it up](docs/ai-setup.md).
-
-Mistakes say which line, what's wrong and how to fix it:
-
-```
-Line 3: I don’t know what “scroe” is.
-
-  3 | scroe + 1
-      ^^^^^
-
-Did you mean score?
-```
-
-## Try it
-
-**Coming soon.** You'll write and run Takesie on its own website, on a phone or a computer, with nothing to install. It isn't open yet. For now, read the [guide](docs/guide.md) and the [examples](examples).
-
-## Learn it
-
-- **Never coded?** [First steps](docs/first-steps.md) starts from nothing.
-- **Want to make something?** Build [an app](docs/build-an-app.md) or [an artist page](docs/build-an-artist-page.md), one step at a time.
-- **Know another language?** Come from [Python](docs/from-python.md), [HTML](docs/from-html.md) or [React](docs/from-react.md).
-- **Stuck on something?** Try the [cookbook](docs/cookbook.md), the [error guide](docs/errors.md) or the [questions](docs/faq.md).
-- **Looking something up?** There's a [cheat sheet](docs/cheat-sheet.md), a [reference](docs/reference.md) and a [full spec with the grammar](docs/spec.md).
-- **Using an AI?** Give it [one page](docs/ai.md), or [everything in one file](llms-full.txt).
-
-[All the docs](docs/README.md) · [20 example programs](examples/README.md)
+[AI setup](docs/ai-setup.md) · [AI examples](docs/ai-examples.md) · [AI mistakes](docs/ai-mistakes.md)
 
 ## Where it stands
 
-**Version 0.1, early.** It runs, and every sample in these docs is tested. It isn't ready for important work yet: it can't send forms, load data from the internet or make phone apps. The [roadmap](docs/roadmap.md) says what's left.
+Takesie is for apps and websites that run in the browser. Accounts, shared data, forms that send, internet data and App Store apps are not available yet.
 
-## Help out
-
-Ideas, mistakes in the docs and new examples are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md), or [AGENTS.md](AGENTS.md) if you're an AI. For a security problem, see [SECURITY.md](SECURITY.md). [CHANGELOG.md](CHANGELOG.md) lists what changed.
+[Roadmap](docs/roadmap.md) · [Changelog](CHANGELOG.md) · [Contribution guide](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 There's no license yet, so nothing here is free to copy or reuse. One is on its way.

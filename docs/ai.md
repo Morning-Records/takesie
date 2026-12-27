@@ -56,7 +56,7 @@ screen "Tasks":
     if fits(task):
       TaskRow task key task.id
       button "Remove" quiet: remove task
-  if tasks.length is 0: Empty "Nothing yet."
+  else: Empty "Nothing yet."
   row:
     button "Undo" quiet: undo
     button "Help" quiet: go "Help"
@@ -70,7 +70,7 @@ when left is 0: if tasks.length > 0: say "All done"
 
 ## Values
 
-Number `5` `2.5` `15%`, text `"hi"`, `yes`/`no`, list `["a", "b"]`, group `(name: "Juno", score: 0)`, empty group `(:)`, `nothing`. Read and change groups with a dot: `player.score + 1`, `player.(key)`. Setting a new name adds it. Reading a missing one is a mistake, so use `get(player, "level", 1)`. Assigning copies. Places can go deep: `board.(i) = "X"`, `polls.2.votes + 1`. Names in a group lose their capitals unless quoted: `("Slow Tide": 3)`.
+Number `5` `2.5` `15%`, text `"hi"`, `yes`/`no`, list `["a", "b"]`, group `(name: "Juno", score: 0)`, empty group `(:)`, `nothing`. Read and change groups with a dot: `player.score + 1`, `player.(key)`. Setting a new name adds it. Reading a missing one is a mistake, so use `get(player, "level", 1)`. Assigning copies. Places can go deep: `board.(i) = "X"`, `polls.2.votes + 1`. A name with spaces goes in quotes: `("Slow Tide": 3)`.
 
 Text works like a list of letters: `word.1`, `word.length`, `slice(word, 1, 3)`, `"slow tide" has "tide"`. `"\n"` in text starts a new line. A line can only break inside `( )` or `[ ]`.
 
@@ -99,12 +99,21 @@ if n > 5: say "big"
 else if n is 3: say "three"
 else: say "small"
 size = "big" if n > 5 else "small"
+if size is:                       // one value, a line for each choice
+  "small": say "S"
+  "big", "huge": say "L"
+  else: say "?"
+if n is:
+  1 to 5: say "low"
+  else: say "high"
 repeat 2: say size
 repeat 2 as round: say round
 for i in 1 to 10 by 5: say i
 for song, i in ["Slow Tide", "Ferry"]: say "$i. $song"
 while n > 0: n - 1
 ```
+
+`for ... else:` runs the `else` only when there was nothing to go through, so it's the way to show an empty list. (In Python it means something different.) `if x is:` takes values, commas and ranges, never `<` or `case`.
 
 `stop` leaves a loop, `skip` goes to the next round, `finish` ends the program, `wait 2` pauses.
 
@@ -157,16 +166,63 @@ screen "Home":
     button "$taps": taps + 1
 ```
 
+## Whole websites
+
+Every `screen` is a page with its own address. Use these when someone asks for a site with several pages.
+
+```takesie
+takesie 1
+site "Paper Boats" about "Songs for rainy days." picture "cover.jpg" icon "icon.png"
+font "Marker", "marker.woff2"
+look "dark" titles "Marker" width 1000
+
+songs = [(name: "Slow Tide", art: "slow.jpg"), (name: "Ferry", art: "ferry.jpg")]
+
+frame:                                 // on every page
+  top stays:
+    link "Paper Boats", "Home" quiet bold
+    menu:
+      link "Songs", "Songs"
+      link "Shop", "https://shop.example.com"
+  inside                               // the page goes here
+  bottom: small "© 2026 Paper Boats"
+
+screen "Home":                         // the first screen is /
+  section tall picture "cover.jpg":    // a band across the page
+    title "PAPER BOATS" fit
+    link "Hear the new one", address("Song", songs.first)
+  section background "soft":
+    row stack:                         // under each other on a phone
+      image "band.jpg" about "The band" shape "square"
+      column: text "Two people and a tape machine."
+
+screen "Songs":                        // /songs
+  page about "Every song so far"
+  title "Songs"
+  for song in songs: link song.name, address("Song", song) quiet
+
+screen "Song" for song in songs at "/songs/$(slug(song.name))":   // one page for each
+  page title song.name picture song.art
+  title song.name
+  image song.art about "Cover"
+```
+
+`site`, `font`, `frame` and `screen` go at the left edge. `page title about picture` goes straight inside a screen. Leave out `at` and a screen's address comes from its name. Link to a screen by name, to an item with `address("Song", song)`, or to a path like `"/privacy"`. A screen called `"Not found"` shows for wrong addresses.
+
+Pictures, fonts, audio and video can be `https://` addresses or names of the person's own files, like `"cover.jpg"`. Don't make up file names: use the ones they give you, or `image "" about "words"`, which draws a colored square.
+
+More options: `tall` `wide` `picture` (section), `stays` (top), `stack` (row, grid), `shape "square"`, `"wide"` or `"tall"` (image), `fit` (title), `only "phone"` or `only "computer"` (anything), `font` (words). In `look`: `titles`, `width 1000`, `still` for no movement.
+
 ## Built-in commands
 
 Numbers: `round(n, places)` `floor` `ceiling` `abs` `sqrt` `min` `max` `sum` `average` `sin` `cos` `pi` `random(1, 6)` `number(text, fallback)`. `7 mod 2` for what's left over, `2 ^ 8` for powers.
 Text: `text` `money(n)` `commas(n)` `fixed(n, 2)` `upper` `lower` `trim` `split(t, ",")` `join(list, ", ")` `replace(t, a, b)` `starts` `ends`.
-Lists: `length` `pick` `shuffle` `reverse` `unique` `slice(x, from, to)` `insert(list, x, place)` `position(list, x)` `copies(x, n)` (always a list) `keys(group)` `values(group)` `get(x, key, fallback)`.
+Lists: `length` `pick` `shuffle` `reverse` `unique` `slice(x, from, to)` `insert(list, x, place)` `position(list, x)` `copies(x, n)` (always a list) `keys(group)` `values(group)` `get(x, key, fallback)`. `slug("Slow Tide")` is `slow-tide`.
 Time: `date()` (a group with year, month, day, weekday, hour, minute, second, text) `daysUntil("2027-03-14")` `seconds()`. Also `kind(x)` and `ask("Question?")`.
 
 ## What it can't do yet
 
-Load data from the internet, send forms, sign people in, share data between visitors, use other files, or give each screen its own web address. There's no `import`, and no install command. If someone asks for one of these, say so and build what's possible.
+Load data from the internet, send forms, sign people in, share data between visitors, or split a program over several files. There's no `import`, and no install command. If someone asks for one of these, say so and build what's possible.
 
 ## Words you can't use as names
 
@@ -177,3 +233,29 @@ Load data from the internet, send forms, sign people in, share data between visi
 Give the person the whole program, not pieces. If they send back a message like "Line 4: ...", it names the line, what's wrong and how to fix it.
 
 More, if you can open links: [every rule, with the grammar](spec.md), [mistakes AIs make](ai-mistakes.md), [requests and good answers](ai-examples.md).
+
+
+## Checks, forms, tests and dates
+
+Literal mistakes may be noted before you run, but dynamic mistakes still happen at run time. `try` and `oops` still handle errors.
+
+Use `form:` to group fields and a `submit` action. Field options: `required`, `email`, `valid condition`, `message "What to fix"`. A submit is disabled until the group's fields pass. These are local checks, not network forms.
+
+```takesie
+takesie 1
+address = ""
+done = no
+screen "Contact":
+  form:
+    field "Email", address required email
+    submit "Save": done = yes
+  if done: text "Saved"
+test "Contact":
+  fill "Email", "hello@example.com"
+  press "Save"
+  expect done is yes
+```
+
+Tests are at the left edge, run them from **Run tests** in the browser. Each starts a fresh copy. `press` and `fill` use exact labels on the current screen, and `expect` checks a yes-or-no expression on top-level values. Tests cannot run commands in checks or wait for timers yet.
+
+`date("2028-02-29")` makes a real calendar date; `today()` gets the current local day. Dates support whole-day addition, subtraction, comparison, sorting, undo and keep. Two dates subtracted give days. `date()` still gives the date-and-time group. Read `.year`, `.month`, `.day`, `.weekday`, `.text`. See [checks, forms, tests and dates](checks-tests-dates.md).

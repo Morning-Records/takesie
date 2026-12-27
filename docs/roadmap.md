@@ -2,7 +2,7 @@
 
 What's missing, in the order it's planned. Nothing here is promised by a date, and nothing here works yet.
 
-**Being built now:** the website, sites with several pages, saving a site as a folder of files, and movement.
+**Being built now:** the website, and forms.
 
 ## Before it's ready for real work
 
@@ -17,19 +17,14 @@ What's missing, in the order it's planned. Nothing here is promised by a date, a
 
 ## For real sites
 
-This is what a full site needs and Takesie doesn't have yet.
+[Whole websites](websites.md) work: several pages with their own addresses, a page for each item, plain HTML for search engines, frames, menus, fonts, and a site as a folder. This is what's still missing.
 
-- [ ] An address for each screen, such as `/releases/slow-tide/`, that can be shared and opened directly
-- [ ] One page made for each item in a list, such as a page for every release
-- [ ] Every page as plain HTML, so search engines can read all of them
-- [ ] A title, description and share picture for each page, and data for search results
 - [ ] Forms that send to an address you already have, with a clear message when it doesn't work
-- [ ] More control of layout: full-width sections, side by side on a computer and stacked on a phone
-- [ ] Your own fonts
-- [ ] Menus, footers, and pop-ups
-- [ ] Movement, for people who haven't turned it off
-- [ ] Pictures in the right size for each screen
-- [ ] A site as a folder of files, with room for your own pictures
+- [ ] Data for search results, such as release dates and shows
+- [ ] Smaller copies of pictures for smaller screens
+- [ ] Pop-ups
+- [ ] Movement that starts when you scroll to something
+- [ ] Publishing with one tap, to an address of ours. It needs accounts and a way to deal with misuse, so it comes later
 
 ## For the language
 

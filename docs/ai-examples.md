@@ -205,7 +205,7 @@ screen "Menu":
   link "Call us", "tel:+15555550100"
 ```
 
-**Why like this:** the tabs come from the menu itself, so a new section shows up by itself. `menu.(tab)` uses the value of `tab` as the name. The names are in quotes because plain names in a group lose their capitals.
+**Why like this:** the tabs come from the menu itself, so a new section shows up by itself. `menu.(tab)` uses the value of `tab` as the name.
 
 ## "A breathing exercise"
 

@@ -22,6 +22,7 @@
 - [First steps](docs/first-steps.md): for people who have never written code
 - [Guide](docs/guide.md): the whole language, step by step
 - [Build an app](docs/build-an-app.md) and [build an artist page](docs/build-an-artist-page.md)
+- [Make a whole website](docs/websites.md): pages with addresses, frames, fonts and saving a site
 - [Cookbook](docs/cookbook.md): short answers to "how do I...?"
 - [Examples](examples/README.md): whole programs
 
@@ -35,3 +36,5 @@
 - [AI setup](docs/ai-setup.md): where to put the guide for each tool
 - [How it works](docs/how-it-works.md)
 - [Roadmap](docs/roadmap.md): what it can't do yet
+
+- [Checks, forms, tests and dates](docs/checks-tests-dates.md)

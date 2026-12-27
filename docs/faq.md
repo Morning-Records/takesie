@@ -52,7 +52,7 @@ Small apps and one-page sites: lists, calculators, quizzes, timers, planners, ar
 
 ## What can't it do?
 
-Not yet: sign people in, share data between visitors, send forms, load data from the internet, hold several pages with their own addresses, or make app store apps. The [roadmap](roadmap.md) says what's planned.
+Not yet: sign people in, share data between visitors, send forms, load data from the internet, or make app store apps. The [roadmap](roadmap.md) says what's planned.
 
 ## How does undo work?
 
